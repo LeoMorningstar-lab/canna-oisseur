@@ -12,6 +12,8 @@ export const FEEL_WORDS = {
 };
 const LABELS = [[25, "Mild"], [50, "Moderate"], [75, "Strong"], [Infinity, "Very strong"]];
 const TOP_TERPENES = 3;
+// Below this share of the flower's weight a terpene is a trace, far under the doses studied: no word.
+const FEEL_MIN_PERCENT = 0.1;
 
 const midpoint = (strain) => (strain?.thc ? (strain.thc.lo + strain.thc.hi) / 2 : null);
 
@@ -44,6 +46,7 @@ export function feelWords(strain) {
   const words = [];
   const from = [];
   for (const t of top) {
+    if (t.med < FEEL_MIN_PERCENT) continue;
     const entry = FEEL_WORDS[t.id];
     if (entry && !words.includes(entry.word)) {
       words.push(entry.word);

@@ -81,3 +81,19 @@ def test_mixed_timezone_dates(tmp_path):
         encoding="utf-8",
     )
     assert [r.date for r in read_state(str(path), "nv")] == ["2021-01-19", "2021-01-20"]
+
+
+def test_malformed_line_is_skipped_not_fatal(tmp_path):
+    lines = (FIX / "nv-sample.csv").read_text(encoding="utf-8").splitlines()
+    bad = tmp_path / "nv.csv"
+    bad.write_text("\n".join(lines + [lines[1] + ",extra,fields"]) + "\n", encoding="utf-8")
+    assert len(list(read_state(str(bad), "nv"))) == len(rows("nv-sample.csv", "nv"))
+
+
+def test_plausible_thc_drops_near_zero_unless_cbd_dominant():
+    from build.sources import plausible_thc
+    assert plausible_thc(0.0, None) is None
+    assert plausible_thc(0.8, 0.1) is None
+    assert plausible_thc(0.4, 10.0) == 0.4
+    assert plausible_thc(21.5, None) == 21.5
+    assert plausible_thc(None, 5.0) is None

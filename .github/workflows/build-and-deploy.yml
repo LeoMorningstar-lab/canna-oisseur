@@ -37,6 +37,12 @@ jobs:
         run: >-
           python build/build_data.py --input-dir sources --lineage data/lineage.csv
           --aliases data/aliases.csv --out app/data/strains.json --report build-report.md
+      - name: Floor check against the last published data
+        run: |
+          if git fetch -q origin data 2>/dev/null; then
+            git show FETCH_HEAD:strains.json > /tmp/prev-strains.json
+          fi
+          python build/guard.py /tmp/prev-strains.json app/data/strains.json
       - name: Build report to job summary
         run: cat build-report.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7

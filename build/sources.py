@@ -110,6 +110,15 @@ def _num(cell) -> float | None:
     return value if math.isfinite(value) else None
 
 
+THC_FLOOR = 1.0  # percent: flower at or under this is a failed or mislabeled test unless CBD leads
+
+
+def plausible_thc(thc: float | None, cbd: float | None) -> float | None:
+    if thc is None or (thc <= THC_FLOOR and not (cbd is not None and cbd > thc)):
+        return None
+    return thc
+
+
 def _limited(value: float | None, maximum: float) -> float | None:
     if value is None or value < 0 or value > maximum:
         return None
@@ -186,7 +195,7 @@ def read_state(path: str, state: str, config: StateConfig | None = None,
     terp_columns = {}
     if cfg.terpenes_enabled and cfg.terp_mode == "columns":
         terp_columns = {c: t for c in header if (t := canonical_terpene(c))}
-    for chunk in pd.read_csv(path, keep_default_na=False, chunksize=CHUNK_ROWS, **read):
+    for chunk in pd.read_csv(path, keep_default_na=False, chunksize=CHUNK_ROWS, on_bad_lines="warn", **read):
         dates = pd.to_datetime(chunk.get("date_tested"), format="mixed", errors="coerce", utc=True) \
             if "date_tested" in chunk else pd.Series([pd.NaT] * len(chunk), index=chunk.index)
         for (_, series), when in zip(chunk.iterrows(), dates):
@@ -214,12 +223,14 @@ def read_state(path: str, state: str, config: StateConfig | None = None,
                     stats.myrcene.append(terpenes["beta_myrcene"])
                 if "d_limonene" in terpenes:
                     stats.limonene.append(terpenes["d_limonene"])
+            cbd = _limited(_total(row, "total_cbd", "cbd", "cbda", cfg.thc_mode), CBD_MAX)
+            thc = plausible_thc(_limited(_total(row, "total_thc", "delta_9_thc", "thca", cfg.thc_mode), THC_MAX), cbd)
             yield TestRow(
                 state=state,
                 date="" if pd.isna(when) else when.strftime("%Y-%m-%d"),
                 raw_name=raw,
                 name=name,
-                thc=_limited(_total(row, "total_thc", "delta_9_thc", "thca", cfg.thc_mode), THC_MAX),
-                cbd=_limited(_total(row, "total_cbd", "cbd", "cbda", cfg.thc_mode), CBD_MAX),
+                thc=thc,
+                cbd=cbd,
                 terpenes=terpenes,
             )

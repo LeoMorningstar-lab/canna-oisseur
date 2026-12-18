@@ -34,3 +34,8 @@ test("feel model combines strength and words, or is null with neither", () => {
   assert.equal(feelModel({ thc: null, terpenes: [terp("guaiol", 0.2)] }, scale), null);
   assert.deepEqual(feelModel({ thc: null, terpenes: [terp("linalool", 0.2)] }, scale), { strength: null, words: ["calming"], from: ["linalool"] });
 });
+
+test("trace terpenes (under 0.1%) get no feel word", () => {
+  const s = { key: "x", thc: null, terpenes: [terp("beta_myrcene", 0.05), terp("d_limonene", 0.4)] };
+  assert.deepEqual(feelWords(s).words, ["mood-lifting"]);
+});

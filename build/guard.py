@@ -1,0 +1,48 @@
+"""Floor check before deploy: refuse to publish a build that lost most of its data.
+
+The service worker replaces every installed copy with whatever is deployed, so a bad
+upstream file (a malformed line, a renamed column) must stop the run here, not reach phones.
+Usage: python build/guard.py PREVIOUS_STRAINS_JSON NEW_STRAINS_JSON
+"""
+
+import json
+import sys
+from collections import Counter
+from pathlib import Path
+
+MIN_TOTAL_RATIO = 0.8    # the new build keeps at least 80% of the last published strain count
+MIN_STATE_RATIO = 0.5    # and every sizable state keeps at least half its strains
+MIN_STATE_STRAINS = 100  # states smaller than this are not checked on their own
+
+
+def _state_counts(data: dict) -> Counter:
+    return Counter(state for strain in data.get("strains", []) for state in strain.get("states", []))
+
+
+def floor_problems(previous: dict | None, current: dict) -> list[str]:
+    if not previous or not previous.get("strains"):
+        return []
+    problems = []
+    old_total, new_total = len(previous["strains"]), len(current.get("strains", []))
+    if new_total < MIN_TOTAL_RATIO * old_total:
+        problems.append(f"strain count fell from {old_total} to {new_total} (floor {MIN_TOTAL_RATIO:.0%})")
+    old_states, new_states = _state_counts(previous), _state_counts(current)
+    for state, old in sorted(old_states.items()):
+        new = new_states.get(state, 0)
+        if old >= MIN_STATE_STRAINS and new < MIN_STATE_RATIO * old:
+            problems.append(f"{state}: strains fell from {old} to {new}")
+    return problems
+
+
+def main(argv: list[str]) -> int:
+    previous_path, current_path = Path(argv[0]), Path(argv[1])
+    previous = json.loads(previous_path.read_text(encoding="utf-8")) if previous_path.exists() else None
+    problems = floor_problems(previous, json.loads(current_path.read_text(encoding="utf-8")))
+    for problem in problems:
+        print(f"::error::Not publishing: {problem}")
+    print("Floor check passed" if not problems else "Floor check failed; the last published data stays live")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
