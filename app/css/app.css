@@ -365,3 +365,9 @@ a:hover { text-decoration-thickness: 2px; }
 .preview { margin-top: 1rem; padding: 1rem; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
 .preview .terp { padding: 0; }
 .reset { margin-top: 1.6rem; }
+
+/* Likely feel */
+.feel-strength { font-size: 1.05rem; }
+.feel-strength strong { font-size: 1.2rem; margin-right: 0.35rem; }
+.feel .big { margin-top: 0.35rem; font-variant-numeric: normal; }
+.feel-from { font-size: 0.9rem; color: var(--ink-soft); }

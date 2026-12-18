@@ -380,3 +380,14 @@ Behavior: the service worker pre-caches the app files and `data/strains.json` un
 ### Task 11: Lineage research, next 100 strains
 
 Same steps as Task 10 for queue positions 101 to 200, commit message `"Lineage for strains 101-200"`.
+
+
+---
+
+### Task 12: Likely feel (added at Bill's request)
+
+**Files:** Create `app/js/feel.js`; modify `app/js/ui.js`, `app/about.html`, `app/sw.js`, `app/css/app.css`. Test: `tests/js/feel.test.mjs`.
+
+**Interfaces:** `FEEL_WORDS`; `strengthScale(strains) -> number[]` (sorted THC midpoints); `strengthOf(strain, scale) -> {label, higherThan} | null`; `feelWords(strain) -> {words: string[], from: string[]}`; `feelModel(strain, scale) -> {strength, words, from} | null`.
+
+- [ ] Step 1: failing tests (quartile labels and percentages on a 5-strain scale; words and sources from the top three terpenes; caryophyllene-only gives no words; null when neither). Step 2: run, fail. Step 3: implement. Step 4: run, pass. Step 5: card section, About section, precache; screenshot. Step 6: commit "Likely feel from THC and terpenes".

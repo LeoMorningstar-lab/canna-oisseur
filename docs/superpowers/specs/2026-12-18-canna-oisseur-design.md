@@ -123,3 +123,12 @@ Accepted: Weedmaps strain pages and GrowDiaries breeder pages, besides a breeder
 ## Changed 2026-12-18 11:42: lineage removed (Bill: "get rid of lineage because nothing comes up on it at all")
 
 Only 7 strains had sourced lineage, so cards no longer show lineage, breeder or type, and the About page drops its lineage section. The 7 researched rows stay in `data/lineage.csv` for possible later use. Lineage research (plan Tasks 10 and 11) is cancelled.
+
+## Added 2026-12-18 11:49: Likely feel (approved by Bill: "yes build it that way")
+
+Every card with THC or a qualifying terpene shows "Likely feel":
+- Strength from the THC midpoint ranked against all strains on file: Mild (bottom quarter), Moderate, Strong, Very strong (top quarter), with "typical THC higher than N% of strains on file".
+- Up to three feel words from the strain's top three terpenes, only for terpenes the cited review supports: myrcene relaxing, linalool calming, limonene mood-lifting, alpha-pinene alert. β-caryophyllene and others get none.
+- Note: "Based on its THC level and terpenes (mostly animal research). Effects vary by person, dose and tolerance." No medical claims.
+- About page explains the method and cites Russo (2011) and Santiago et al. (2019, which found no THC-terpene interaction at CB1/CB2).
+This supersedes the earlier anti-goal "Medical or effect claims" for effects only; medical claims stay out.

@@ -1,5 +1,6 @@
 import { budSvg } from "./bud.js";
 import { cardModel } from "./card.js";
+import { feelModel, strengthScale } from "./feel.js";
 
 // Small DOM helper: el("p", {class: "x"}, "text", childNode). Text is always set as text, never HTML.
 function el(tag, attrs = {}, ...children) {
@@ -50,7 +51,27 @@ function terpRows(terps, ranges, scaleMax) {
   });
 }
 
-function renderCard(strain) {
+const listWords = (items) => (items.length > 1 ? `${items.slice(0, -1).join(", ")} and ${items.at(-1)}` : items[0] ?? "");
+
+function renderFeel(feel) {
+  const section = el("section", { class: "facet feel" }, el("h2", {}, "Likely feel"));
+  if (feel.strength) {
+    section.append(el("p", { class: "feel-strength" },
+      el("strong", {}, feel.strength.label),
+      ` typical THC higher than ${feel.strength.higherThan}% of strains on file`));
+  }
+  if (feel.words.length) {
+    const words = feel.words.join(", ");
+    section.append(el("p", { class: "big" }, words[0].toUpperCase() + words.slice(1),
+      el("span", { class: "feel-from" }, ` (from ${listWords(feel.from)})`)));
+  }
+  section.append(el("p", { class: "note" },
+    "Based on its THC level and terpenes (mostly animal research). Effects vary by person, dose and tolerance. ",
+    el("a", { href: "about.html#likely-feel" }, "How this is worked out")));
+  return section;
+}
+
+function renderCard(strain, scale) {
   const card = cardModel(strain);
   const art = el("div", { class: "hero-art" });
   art.innerHTML = budSvg(strain); // our own generated SVG; no strain text is placed in it
@@ -58,6 +79,8 @@ function renderCard(strain) {
     el("figure", { class: "hero" }, art, el("figcaption", {}, "Illustration, colored by its terpenes")),
     el("h1", { tabindex: "-1" }, card.title),
   ];
+  const feel = feelModel(strain, scale);
+  if (feel) parts.push(renderFeel(feel));
 
   if (card.terpTop.length) {
     const terps = strain.terpenes;
@@ -122,6 +145,7 @@ function renderIntro(data) {
 
 export function mountApp(root, data, search) {
   const byKey = new Map(data.strains.map((s) => [s.key, s]));
+  const scale = strengthScale(data.strains);
   const input = el("input", {
     id: "q", type: "search", placeholder: "Strain name", autocomplete: "off",
     autocapitalize: "words", spellcheck: "false", enterkeyhint: "search", "aria-controls": "suggestions",
@@ -155,7 +179,7 @@ export function mountApp(root, data, search) {
     }
     input.value = strain.name;
     input.blur();
-    result.replaceChildren(renderCard(strain));
+    result.replaceChildren(renderCard(strain, scale));
     window.scrollTo(0, 0);
     result.querySelector("h1")?.focus({ preventScroll: true });
   }
