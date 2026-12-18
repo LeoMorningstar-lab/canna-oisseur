@@ -1,0 +1,58 @@
+import Fuse from "../vendor/fuse.mjs";
+import { keyOf } from "./normalize.js";
+
+const MAX_QUERY = 60;
+const pick = (s) => ({ key: s.key, name: s.name });
+
+// strains: the strains.json array (already sorted most-tested first).
+export function createSearch(strains) {
+  const byKey = new Map();
+  const byAlias = new Map();
+  for (const s of strains) {
+    byKey.set(s.key, s);
+    for (const alias of s.aliases ?? []) {
+      const k = keyOf(alias);
+      if (k && !byAlias.has(k)) byAlias.set(k, s);
+    }
+  }
+  const fuse = new Fuse(strains, {
+    keys: [{ name: "name", weight: 2 }, "aliases"],
+    threshold: 0.35,
+    ignoreLocation: true,
+  });
+
+  const clean = (query) => String(query ?? "").trim().slice(0, MAX_QUERY);
+  const exactFor = (k) => byKey.get(k) ?? byAlias.get(k) ?? null;
+
+  function lookup(query) {
+    const text = clean(query);
+    const k = keyOf(text);
+    if (!k) return { strain: null, closest: [] };
+    const exact = exactFor(k);
+    if (exact) return { strain: exact, closest: [] };
+    return { strain: null, closest: fuse.search(text, { limit: 5 }).map((r) => pick(r.item)) };
+  }
+
+  function suggest(query, limit = 8) {
+    const text = clean(query);
+    const k = keyOf(text);
+    if (!k) return [];
+    const out = [];
+    const seen = new Set();
+    const add = (s) => {
+      if (s && !seen.has(s.key) && out.length < limit) {
+        seen.add(s.key);
+        out.push(pick(s));
+      }
+    };
+    add(exactFor(k));
+    for (const s of strains) {
+      if (out.length >= limit) break;
+      if (s.key.startsWith(k) || (s.aliases ?? []).some((a) => keyOf(a).startsWith(k))) add(s);
+    }
+    for (const r of fuse.search(text, { limit })) add(r.item);
+    return out;
+  }
+
+  return { suggest, lookup };
+}
