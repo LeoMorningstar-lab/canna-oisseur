@@ -180,7 +180,24 @@ a:hover { text-decoration-thickness: 2px; }
 .intro p { margin: 0 0 0.6rem; }
 
 /* Strain card */
-.card { padding-top: 1.75rem; }
+.card { padding-top: 1.25rem; }
+
+.hero {
+  margin: 0 0 1.1rem;
+  padding: 0.5rem 0 0.4rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.hero-art svg { display: block; width: 100%; height: auto; max-height: 15rem; }
+
+.hero figcaption {
+  padding: 0 0.9rem;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  text-align: right;
+}
 
 .card h1, .notfound h1 {
   margin: 0;

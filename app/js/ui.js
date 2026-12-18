@@ -1,3 +1,4 @@
+import { budSvg } from "./bud.js";
 import { cardModel } from "./card.js";
 
 // Small DOM helper: el("p", {class: "x"}, "text", childNode). Text is always set as text, never HTML.
@@ -51,7 +52,12 @@ function terpRows(terps, ranges, scaleMax) {
 
 function renderCard(strain, byKey) {
   const card = cardModel(strain, byKey);
-  const parts = [el("h1", { tabindex: "-1" }, card.title)];
+  const art = el("div", { class: "hero-art" });
+  art.innerHTML = budSvg(strain); // our own generated SVG; no strain text is placed in it
+  const parts = [
+    el("figure", { class: "hero" }, art, el("figcaption", {}, "Illustration, colored by its terpenes")),
+    el("h1", { tabindex: "-1" }, card.title),
+  ];
 
   const origin = [];
   if (card.type) origin.push(el("span", {}, `${card.type} (breeder's description)`));

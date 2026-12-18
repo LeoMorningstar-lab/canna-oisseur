@@ -9,6 +9,7 @@ const PRECACHE = [
   "manifest.webmanifest",
   "css/app.css",
   "js/app.js",
+  "js/bud.js",
   "js/card.js",
   "js/early-prefs.js",
   "js/normalize.js",
