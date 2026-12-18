@@ -305,6 +305,25 @@ Behavior: first open shows the age gate (Global Constraints copy); "Yes" stores 
 
 ---
 
+### Task 8b: Settings (added at Bill's request)
+
+**Files:**
+- Create: `app/js/prefs.js`, `app/settings.html`
+- Modify: `app/css/app.css` (theme and size variables), `app/js/app.js`, `app/js/ui.js` (Settings link), `app/about.html` (apply prefs)
+- Test: `tests/js/prefs.test.mjs`
+
+**Interfaces:**
+- Consumes: `safeStorage`.
+- Produces: `DEFAULT_PREFS = {theme: "auto", text: "standard", accent: "amber", motion: "auto"}`; `ACCENTS = {amber, sage, lilac, coral, blue}` (hex); `resolvePrefs(raw: unknown) -> Prefs` (anything invalid falls back to its default; `accent` is a preset name or a `#rrggbb` string); `contrastRatio(hexA, hexB) -> number` (WCAG formula); `applyPrefs(rootEl, prefs) -> void` (sets `data-theme` unless auto, `data-text`, `data-motion`, and `--resin` to the accent's hex); `loadPrefs(store)`, `savePrefs(store, prefs)` with key `co_prefs`.
+
+- [ ] **Step 1: Write failing tests:** `resolvePrefs(null)` deep-equals `DEFAULT_PREFS`; `resolvePrefs({theme: "purple", text: "large", accent: "#12ab34"})` gives theme `auto`, text `large`, accent `#12ab34`; `resolvePrefs({accent: "red; x"})` gives accent `amber`; `contrastRatio("#000000", "#ffffff")` is 21 (to 2 decimals) and `contrastRatio("#ffffff", "#ffffff")` is 1; `applyPrefs` on a fake element sets `data-theme="contrast"`, `data-text="xlarge"`, removes `data-theme` for auto, and sets `--resin` to the preset's hex.
+- [ ] **Step 2: Run; expect failures. Step 3: Implement `prefs.js`. Step 4: Run; expect pass.**
+- [ ] **Step 5: Settings page and CSS.** Theme palettes for `[data-theme=light|dark|contrast]` (contrast: black on white, bold borders, underlined links); text sizes 100%, 115%, 130%; motion off under `data-motion=reduce`. Every page applies saved prefs before drawing. Settings page uses radio groups and a color input, previews a sample range bar live, shows the 3:1 warning, and has "Reset to defaults". Link "Settings" in the top bar.
+- [ ] **Step 6: Screenshot check** of Settings and a card in each theme and the extra large text size; no clipped text at 360px wide.
+- [ ] **Step 7: Commit** `"Settings: theme, text size, accent color, motion"`.
+
+---
+
 ### Task 9: Offline, install and publish
 
 **Files:**

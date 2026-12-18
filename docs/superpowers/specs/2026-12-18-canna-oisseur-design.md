@@ -96,3 +96,15 @@ Sources    Lab data: Cannlytics (CC BY 4.0) · Lineage: <breeder page>
 1. **Units.** Nevada and New York report terpenes in percent. Utah, California, Massachusetts and Florida units are confirmed from the first full build's report before their data is used.
 2. **Recency.** The newest lab results in the source sets are from 2023 to 2025. Strains released since then won't have lab ranges; they can still carry lineage.
 3. **Name matching quality.** Measured in the first build's report; the alias list grows from the misses.
+
+## Added 2026-12-18 at Bill's request: Settings
+
+"create a settings to change colors, text etc for those that need to." A Settings page, saved on each phone only:
+
+- Theme: follow the phone (default), light, dark, high contrast.
+- Text size: standard (default), large, extra large.
+- Accent color (the range bars and highlights): presets Amber (default), Sage, Lilac, Coral, Blue, plus a custom color picker. A custom color that is hard to see against the background (contrast below 3:1) gets a warning, not a block.
+- Less motion: follow the phone (default) or always reduce.
+- Reset to defaults.
+
+Bill also asked for a picture of the flower or bud on the card and for the app to be "as eye appealing and user friendly as possible". The picture's source is his decision (asked 11:16); this section is updated when he answers.
