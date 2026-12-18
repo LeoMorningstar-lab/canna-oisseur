@@ -112,3 +112,4 @@ def test_cli_smoke(tmp_path):
     assert set(data) == {"generated", "labDates", "strains"}
     text = report.read_text(encoding="utf-8")
     assert "Research queue" in text and "| nv |" in text and "missing" in text
+    assert "## Product types" in text and "Marijuana Flowers/Buds (1)" in text and "Infused Edible (1)" in text

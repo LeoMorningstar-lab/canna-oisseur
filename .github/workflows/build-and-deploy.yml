@@ -1,0 +1,45 @@
+name: Build and deploy
+
+on:
+  push:
+    branches: [main, canna-oisseur-v1]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 9 3 * *"  # monthly, 3rd day, 09:17 UTC
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -r build/requirements.txt
+      - run: python -m pytest -q
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - run: npm ci && npm run test:js
+      - name: Download state lab results
+        run: bash build/fetch_sources.sh sources
+      - name: Build strains.json
+        run: >-
+          python build/build_data.py --input-dir sources --lineage data/lineage.csv
+          --aliases data/aliases.csv --out app/data/strains.json --report build-report.md
+      - name: Build report to job summary
+        run: cat build-report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: strains-json
+          path: |
+            app/data/strains.json
+            build-report.md

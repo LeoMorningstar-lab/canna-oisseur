@@ -10,6 +10,7 @@ import ast
 import json
 import math
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 from typing import Iterator
 
@@ -67,6 +68,7 @@ class StateStats:
     myrcene: list[float] = field(default_factory=list)
     limonene: list[float] = field(default_factory=list)
     missing: bool = False
+    product_types: Counter = field(default_factory=Counter)
 
 
 def _cfg(names, flowers, terp_mode, thc_mode, enabled=True):
@@ -188,7 +190,9 @@ def read_state(path: str, state: str, config: StateConfig | None = None,
         for (_, series), when in zip(chunk.iterrows(), dates):
             row = series.to_dict()
             stats.rows_read += 1
-            if str(row.get("product_type", "")).strip() not in cfg.flower_types:
+            product_type = str(row.get("product_type", "")).strip()
+            stats.product_types[product_type] += 1
+            if product_type not in cfg.flower_types:
                 continue
             stats.flower_rows += 1
             raw = _raw_name(row, cfg.name_cols)

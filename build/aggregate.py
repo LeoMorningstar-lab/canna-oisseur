@@ -146,6 +146,11 @@ def write_report(stats_by_state: dict[str, StateStats], data: dict, path: str,
         med = lambda v: f"{statistics.median(v):.3f}" if v else ""
         lines.append(f"| {state} | {st.rows_read} | {st.flower_rows} | {st.named_rows} | "
                      f"{st.terpene_rows} | {med(st.myrcene)} | {med(st.limonene)} |")
+    lines += ["", "## Product types (top 10 per state)", ""]
+    for state, st in stats_by_state.items():
+        if not st.missing:
+            top = ", ".join(f"{name or '(blank)'} ({count})" for name, count in st.product_types.most_common(10))
+            lines.append(f"- {state}: {top}")
     lines += ["", "## Research queue (most-tested strains without lineage)", "",
               "| rank | name | tests | states |", "|---|---|---|---|"]
     queue = [s for s in data["strains"] if not s["lineage"]][:200]
