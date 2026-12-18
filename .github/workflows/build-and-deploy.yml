@@ -18,6 +18,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      contents: write  # to publish the data branch
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -43,3 +45,12 @@ jobs:
           path: |
             app/data/strains.json
             build-report.md
+      - name: Publish data branch (strains.json and report)
+        run: |
+          mkdir -p /tmp/databranch && cp app/data/strains.json build-report.md /tmp/databranch/
+          cd /tmp/databranch
+          git init -q -b data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -q -m "Data build from ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data
