@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Canna-oisseur settings</title>
+  <meta name="theme-color" content="#2A1730">
+  <script src="js/early-prefs.js"></script>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <main class="page prose settings">
+    <p><a href="./">Back to search</a></p>
+    <h1>Settings</h1>
+    <p>Changes apply right away and are saved on this phone only.</p>
+
+    <div class="preview" aria-hidden="true">
+      <div class="terp">
+        <span class="terp-name">Myrcene</span>
+        <span class="bar-track"><span class="bar-span" style="left:20%;width:45%"></span><span class="bar-mid" style="left:42%"></span></span>
+        <span class="terp-range">0.20–0.65%</span>
+      </div>
+    </div>
+
+    <form id="settings">
+      <fieldset>
+        <legend>Theme</legend>
+        <div class="choices" data-name="theme"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Text size</legend>
+        <div class="choices" data-name="text"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Accent color</legend>
+        <div class="choices" data-name="accent"></div>
+        <div class="custom-color">
+          <input type="color" id="custom-accent" aria-label="Custom accent color">
+          <label for="custom-accent">Pick your own color</label>
+        </div>
+        <p class="warning" id="accent-warning" role="status"></p>
+      </fieldset>
+      <fieldset>
+        <legend>Motion</legend>
+        <div class="choices" data-name="motion"></div>
+      </fieldset>
+      <button type="button" class="btn btn-no reset" id="reset">Reset to defaults</button>
+    </form>
+  </main>
+  <script type="module" src="js/settings.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>About Canna-oisseur</title>
+  <meta name="theme-color" content="#2A1730">
+  <script src="js/early-prefs.js"></script>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <main class="page prose">
+    <p><a href="./">Back to search</a></p>
+    <h1>About Canna-oisseur</h1>
+    <p>Canna-oisseur helps dispensary staff answer “what is this strain and what’s it like?” while a customer waits. It is for dispensary staff 21 and older. It doesn’t sell anything, take orders or give medical advice.</p>
+
+    <h2>Where the lab numbers come from</h2>
+    <p>THC, CBD and terpene ranges come from public state lab results collected by Cannlytics in its <a href="https://huggingface.co/datasets/cannlytics/cannabis_results" target="_blank" rel="noopener">cannabis_results</a> dataset, used under the Creative Commons Attribution 4.0 license. Only flower is counted. <span id="lab-dates"></span></p>
+    <p>Terpene ranges come from states whose labs report individual terpenes. Michigan’s public results report THC only, so Michigan contributes to THC ranges but not terpenes.</p>
+
+    <h2>How to read a range</h2>
+    <p>With 5 or more tests, a range covers the middle 80% of tested batches (10th to 90th percentile). With 3 or 4 tests, it runs from the lowest to the highest result. Fewer than 3 tests shows no range. On the terpene bars, the amber span is the range and the dark tick is the median.</p>
+    <p>Batches vary, so the jar’s lab label is the final word.</p>
+
+    <h2>Lineage</h2>
+    <p>Each cross comes from the breeder’s own published description, or a seed bank listing that names the breeder, and the card links to it. A strain without a sourced cross says “Lineage not on file” rather than guessing.</p>
+
+    <h2>Aroma notes</h2>
+    <p>Aroma words describe the strain’s main terpenes, taken from Table 1 of: <span id="aroma-ref"></span></p>
+
+    <h2>Credits</h2>
+    <ul>
+      <li>Lab data: Cannlytics, cannabis_results (CC BY 4.0).</li>
+      <li>Search: Fuse.js, Apache License 2.0 (<a href="vendor/FUSE-LICENSE">license</a>).</li>
+      <li>Typeface: Spectral, SIL Open Font License 1.1 (<a href="fonts/SPECTRAL-OFL.txt">license</a>).</li>
+    </ul>
+    <p id="build-info"></p>
+  </main>
+  <script type="module">
+    import { AROMA_REFERENCE } from "./js/terpenes.js";
+    import { applyPrefs, loadPrefs } from "./js/prefs.js";
+    import { safeStorage } from "./js/storage.js";
+    applyPrefs(document.documentElement, loadPrefs(safeStorage()));
+    const ref = document.getElementById("aroma-ref");
+    const link = document.createElement("a");
+    link.href = AROMA_REFERENCE.url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = AROMA_REFERENCE.text;
+    ref.append(link);
+    try {
+      const data = await (await fetch("data/strains.json")).json();
+      if (data.labDates) {
+        document.getElementById("lab-dates").textContent =
+          `The results on file run from ${data.labDates.from} to ${data.labDates.to}.`;
+      }
+      document.getElementById("build-info").textContent =
+        `${data.strains.length.toLocaleString()} strains on file. Data built ${data.generated}.`;
+    } catch {
+      document.getElementById("build-info").textContent = "Connect once to download the strain list.";
+    }
+  </script>
+</body>
+</html>
