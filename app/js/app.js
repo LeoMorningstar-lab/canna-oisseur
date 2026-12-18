@@ -34,3 +34,9 @@ if (store.get(AGE_KEY) === "1") {
     start();
   });
 }
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(() => {
+    /* offline support unavailable here; the app still works online */
+  });
+}
