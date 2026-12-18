@@ -84,12 +84,14 @@ def test_terpenes_sorted_and_states_and_dates():
         row("Blue Dream", state="nv", terpenes={"beta_myrcene": 0.5, "d_limonene": 0.2}, date="2021-01-02"),
         row("Blue Dream", state="nv", terpenes={"beta_myrcene": 0.7, "d_limonene": 0.3}, date="2021-03-04"),
         row("Blue Dream", state="mi", terpenes={"beta_myrcene": 0.6, "d_limonene": 0.1}, date="2020-06-22"),
+        row("Blue Dream", state="md", date="2021-02-01"),
     ]
     data = aggregate(rows, {}, {})
     strain = by_key(data)["bluedream"]
     assert [t["id"] for t in strain["terpenes"]] == ["beta_myrcene", "d_limonene"]
     assert strain["terpenes"][0] == {"id": "beta_myrcene", "n": 3, "lo": 0.5, "med": 0.6, "hi": 0.7}
-    assert strain["states"] == ["MI", "NV"]
+    assert strain["states"] == ["MD", "MI", "NV"]
+    assert strain["terpStates"] == ["MI", "NV"]
     assert data["labDates"] == {"from": "2020-06-22", "to": "2021-03-04"}
 
 

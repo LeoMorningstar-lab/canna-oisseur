@@ -118,6 +118,7 @@ def aggregate(rows: Iterable[TestRow], lineage: dict[str, Lineage], aliases: dic
             "aliases": aka[:MAX_ALIASES],
             "tests": len(g["rows"]),
             "states": sorted({r.state.upper() for r in g["rows"]}),
+            "terpStates": sorted({r.state.upper() for r in g["rows"] if r.terpenes}),
             "thc": value_range([r.thc for r in g["rows"] if r.thc is not None], 1),
             "cbd": value_range([r.cbd for r in g["rows"] if r.cbd is not None], 1),
             "terpenes": terpenes,
