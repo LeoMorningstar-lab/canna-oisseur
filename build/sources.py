@@ -58,6 +58,17 @@ class TestRow:
     __test__ = False  # not a pytest test class
 
 
+@dataclass
+class StateStats:
+    rows_read: int = 0
+    flower_rows: int = 0
+    named_rows: int = 0
+    terpene_rows: int = 0
+    myrcene: list[float] = field(default_factory=list)
+    limonene: list[float] = field(default_factory=list)
+    missing: bool = False
+
+
 def _cfg(names, flowers, terp_mode, thc_mode, enabled=True):
     return StateConfig(tuple(names), frozenset(flowers), terp_mode, enabled and terp_mode != "none", thc_mode)
 
@@ -163,8 +174,10 @@ def _raw_name(row: dict, name_cols) -> str:
     return ""
 
 
-def read_state(path: str, state: str, config: StateConfig | None = None) -> Iterator[TestRow]:
+def read_state(path: str, state: str, config: StateConfig | None = None,
+               stats: StateStats | None = None) -> Iterator[TestRow]:
     cfg = config or STATES[state]
+    stats = stats if stats is not None else StateStats()
     header = pd.read_csv(path, dtype=str, nrows=0).columns.tolist()
     terp_columns = {}
     if cfg.terpenes_enabled and cfg.terp_mode == "columns":
@@ -174,18 +187,27 @@ def read_state(path: str, state: str, config: StateConfig | None = None) -> Iter
             if "date_tested" in chunk else pd.Series([pd.NaT] * len(chunk), index=chunk.index)
         for (_, series), when in zip(chunk.iterrows(), dates):
             row = series.to_dict()
+            stats.rows_read += 1
             if str(row.get("product_type", "")).strip() not in cfg.flower_types:
                 continue
+            stats.flower_rows += 1
             raw = _raw_name(row, cfg.name_cols)
             name = normalize_name(raw)
             if not name:
                 continue
+            stats.named_rows += 1
             if not cfg.terpenes_enabled:
                 terpenes = {}
             elif cfg.terp_mode == "results":
                 terpenes = _terpenes_from_results(row.get("results"))
             else:
                 terpenes = _terpenes_from_columns(row, terp_columns)
+            if terpenes:
+                stats.terpene_rows += 1
+                if "beta_myrcene" in terpenes:
+                    stats.myrcene.append(terpenes["beta_myrcene"])
+                if "d_limonene" in terpenes:
+                    stats.limonene.append(terpenes["d_limonene"])
             yield TestRow(
                 state=state,
                 date="" if pd.isna(when) else when.strftime("%Y-%m-%d"),

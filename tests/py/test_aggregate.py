@@ -1,0 +1,112 @@
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from build.aggregate import aggregate
+from build.lineage import Lineage
+from build.normalize import key_of
+from build.sources import TestRow
+
+ROOT = Path(__file__).parents[2]
+
+
+def row(name, thc=20.0, state="mi", terpenes=None, date="2022-01-01"):
+    return TestRow(state=state, date=date, raw_name=name, name=name, thc=thc, cbd=None, terpenes=terpenes or {})
+
+
+def lineage(name, parents):
+    return {key_of(name): Lineage(name, parents, "Example Breeder", "Hybrid", "Example page",
+                                  "https://example.org/x", "2026-12-18", "")}
+
+
+def by_key(data):
+    return {s["key"]: s for s in data["strains"]}
+
+
+def test_percentile_range_five_or_more():
+    data = aggregate([row("Blue Dream", thc=v) for v in [10, 20, 30, 40, 50]], {}, {})
+    thc = by_key(data)["bluedream"]["thc"]
+    assert thc == {"n": 5, "lo": 14.0, "hi": 46.0}
+
+
+def test_min_max_for_three_or_four():
+    data = aggregate([row("Blue Dream", thc=v) for v in [18, 20, 25]], {}, {})
+    assert by_key(data)["bluedream"]["thc"] == {"n": 3, "lo": 18.0, "hi": 25.0}
+
+
+def test_no_range_under_three():
+    two = [row("Blue Dream"), row("Blue Dream")]
+    assert "bluedream" not in by_key(aggregate(two, {}, {}))
+    data = aggregate(two, lineage("Blue Dream", ["Blueberry", "Haze"]), {})
+    strain = by_key(data)["bluedream"]
+    assert strain["tests"] == 2 and strain["thc"] is None
+
+
+def test_alias_merges_groups():
+    rows = [row("GSC")] * 3 + [row("Girl Scout Cookies")] * 3
+    data = aggregate(rows, {}, {"gsc": "Girl Scout Cookies"})
+    strain = by_key(data)["girlscoutcookies"]
+    assert strain["name"] == "Girl Scout Cookies"
+    assert strain["tests"] == 6
+    assert "GSC" in strain["aliases"]
+    assert "gsc" not in by_key(data)
+
+
+def test_numbering_variants_merge():
+    rows = [row("Gelato #33")] * 2 + [row("Gelato 33")] + [row("Gelato #41")] * 3
+    strains = by_key(aggregate(rows, {}, {}))
+    assert strains["gelato33"]["tests"] == 3
+    assert strains["gelato33"]["name"] == "Gelato #33"
+    assert strains["gelato41"]["tests"] == 3
+
+
+def test_lineage_only_strain():
+    data = aggregate([], lineage("Apple Fritter", ["Sour Apple", "Animal Cookies"]), {})
+    strain = by_key(data)["applefritter"]
+    assert strain["tests"] == 0
+    assert strain["terpenes"] == []
+    assert strain["thc"] is None and strain["cbd"] is None
+    assert strain["lineage"]["parents"] == ["Sour Apple", "Animal Cookies"]
+    assert strain["lineage"]["source"]["url"] == "https://example.org/x"
+
+
+def test_display_name_title_cased():
+    data = aggregate([row("MRS MAC")] * 3 + [row("og kush")] * 3, {}, {})
+    strains = by_key(data)
+    assert strains["mrsmac"]["name"] == "Mrs Mac"
+    assert strains["ogkush"]["name"] == "OG Kush"
+
+
+def test_terpenes_sorted_and_states_and_dates():
+    rows = [
+        row("Blue Dream", state="nv", terpenes={"beta_myrcene": 0.5, "d_limonene": 0.2}, date="2021-01-02"),
+        row("Blue Dream", state="nv", terpenes={"beta_myrcene": 0.7, "d_limonene": 0.3}, date="2021-03-04"),
+        row("Blue Dream", state="mi", terpenes={"beta_myrcene": 0.6, "d_limonene": 0.1}, date="2020-06-22"),
+    ]
+    data = aggregate(rows, {}, {})
+    strain = by_key(data)["bluedream"]
+    assert [t["id"] for t in strain["terpenes"]] == ["beta_myrcene", "d_limonene"]
+    assert strain["terpenes"][0] == {"id": "beta_myrcene", "n": 3, "lo": 0.5, "med": 0.6, "hi": 0.7}
+    assert strain["states"] == ["MI", "NV"]
+    assert data["labDates"] == {"from": "2020-06-22", "to": "2021-03-04"}
+
+
+def test_cli_smoke(tmp_path):
+    src = tmp_path / "in"
+    src.mkdir()
+    for st in ["nv", "mi", "ny", "md"]:
+        shutil.copy(ROOT / "tests" / "fixtures" / f"{st}-sample.csv", src / f"{st}-results-latest.csv")
+    out, report = tmp_path / "s.json", tmp_path / "r.md"
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "build" / "build_data.py"), "--input-dir", str(src),
+         "--lineage", str(ROOT / "data" / "lineage.csv"), "--aliases", str(ROOT / "data" / "aliases.csv"),
+         "--out", str(out), "--report", str(report)],
+        capture_output=True, text=True,
+    )
+    assert result.returncode == 0, result.stderr
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert set(data) == {"generated", "labDates", "strains"}
+    text = report.read_text(encoding="utf-8")
+    assert "Research queue" in text and "| nv |" in text and "missing" in text

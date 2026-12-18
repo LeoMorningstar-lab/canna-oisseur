@@ -84,11 +84,20 @@ def load_lineage(path: str) -> dict[str, Lineage]:
     return found
 
 
-def load_aliases(path: str) -> dict[str, str]:
-    aliases: dict[str, str] = {}
+class AliasMap(dict):
+    """key_of(alias) -> canonical strain name; .originals keeps each alias as typed."""
+
+    def __init__(self):
+        super().__init__()
+        self.originals: dict[str, str] = {}
+
+
+def load_aliases(path: str) -> AliasMap:
+    aliases = AliasMap()
     with open(path, newline="", encoding="utf-8") as handle:
         for row in csv.DictReader(handle):
             alias, name = (row.get("alias") or "").strip(), (row.get("name") or "").strip()
             if alias and name:
                 aliases[key_of(alias)] = name
+                aliases.originals[key_of(alias)] = alias
     return aliases
