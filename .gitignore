@@ -1,0 +1,6 @@
+.superpowers/
+node_modules/
+app/data/strains.json
+sources/
+__pycache__/
+.pytest_cache/
