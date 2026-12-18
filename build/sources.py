@@ -16,7 +16,7 @@ from typing import Iterator
 
 import pandas as pd
 
-from build.normalize import normalize_name
+from build.normalize import is_strain_name, normalize_name
 
 TERPENE_IDS = {
     "alpha_pinene", "beta_pinene", "beta_myrcene", "d_limonene", "beta_caryophyllene",
@@ -199,7 +199,7 @@ def read_state(path: str, state: str, config: StateConfig | None = None,
             stats.flower_rows += 1
             raw = _raw_name(row, cfg.name_cols)
             name = normalize_name(raw)
-            if not name:
+            if not is_strain_name(name):
                 continue
             stats.named_rows += 1
             if not cfg.terpenes_enabled:

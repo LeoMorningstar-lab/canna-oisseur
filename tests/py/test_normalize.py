@@ -16,3 +16,12 @@ def test_normalize_name(raw, display, key):
 @pytest.mark.parametrize("raw,display,key", CASES)
 def test_key_of(raw, display, key):
     assert key_of(display) == key
+
+
+@pytest.mark.parametrize("name,ok", [
+    ("Gh", False), ("A", False), ("In", False), ("OG", False), ("CBD", False), ("", False),
+    ("G6", True), ("C99", True), ("G13", True), ("24k", True), ("Blue Dream", True),
+])
+def test_is_strain_name(name, ok):
+    from build.normalize import is_strain_name
+    assert is_strain_name(name) is ok

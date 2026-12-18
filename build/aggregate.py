@@ -18,6 +18,7 @@ from build.normalize import key_of
 from build.sources import StateStats, TestRow
 
 MIN_TESTS = 3
+EARLIEST_LAB_DATE = "2014-01-01"  # before any of these states' legal markets
 MAX_ALIASES = 12
 KEEP_UPPER = {"OG", "GG", "GSC", "GMO", "SFV", "NYC", "BX", "AK", "LA", "SF", "UK", "GDP", "CBD", "THC", "XXX", "BC", "PB", "OZ"}
 
@@ -103,7 +104,7 @@ def aggregate(rows: Iterable[TestRow], lineage: dict[str, Lineage], aliases: dic
         for r in g["rows"]:
             for terp, value in r.terpenes.items():
                 terp_values[terp].append(value)
-            if r.date:
+            if r.date and EARLIEST_LAB_DATE <= r.date <= (today or date.today().isoformat()):
                 used_dates.append(r.date)
         terpenes = []
         for terp, values in terp_values.items():

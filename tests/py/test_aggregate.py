@@ -130,3 +130,8 @@ def test_cli_one_bad_state_file_is_reported_not_fatal(tmp_path):
     assert result.returncode == 0, result.stderr
     assert "::warning::md" in result.stdout
     assert "| md | failed:" in report.read_text(encoding="utf-8")
+
+
+def test_implausible_dates_ignored_for_lab_dates():
+    rows = [row("Blue Dream", date="2008-11-12"), row("Blue Dream", date="2021-05-01"), row("Blue Dream", date="2022-02-02")]
+    assert aggregate(rows, {}, {})["labDates"] == {"from": "2021-05-01", "to": "2022-02-02"}

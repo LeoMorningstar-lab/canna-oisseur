@@ -51,3 +51,12 @@ def key_of(text: str) -> str:
     decomposed = unicodedata.normalize("NFKD", text or "")
     stripped = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
     return re.sub(r"[^a-z0-9]", "", stripped.lower())
+
+
+# Labels that show up where a strain name should be, but name no strain.
+NOT_STRAINS = {"gh", "in", "og", "cbd", "thc", "na", "tbd", "test", "sample", "mix", "mixed", "various", "assorted", "blend"}
+
+
+def is_strain_name(name: str) -> bool:
+    key = key_of(name)
+    return len(key) >= 2 and key not in NOT_STRAINS
