@@ -50,8 +50,17 @@ def test_md_formula_and_us_date():
     assert got[0].date == "2023-10-10"
 
 
-def test_ut_terpenes_disabled():
-    assert STATES["ut"].terpenes_enabled is False
+def test_ut_terpenes_enabled():
+    # First full build: Utah reports percent (median myrcene 0.33, total terpenes about 1.2).
+    assert STATES["ut"].terpenes_enabled is True
+
+
+def test_flower_labels_from_first_build():
+    assert "Small/Popcorn Buds" in STATES["nv"].flower_types
+    assert {"Flower", "Packaged Flower", "Bulk Flower"} <= STATES["ut"].flower_types
+    assert "Flower, Inhalable" in STATES["ca"].flower_types
+    assert "flower" in STATES["ma"].flower_types
+    assert {"Flower", "Flower Inhalable"} <= STATES["fl"].flower_types
 
 
 def test_invalid_utf8_bytes_do_not_stop_the_read(tmp_path):

@@ -12,8 +12,14 @@ import unicodedata
 NOISE = [
     "pre-roll material", "pre roll material", "pre-roll", "pre roll", "preroll",
     "untrimmed", "trimmed", "bulk", "dry", "flowers", "flower", "buds", "bud",
-    "popcorn", "smalls", "shake", "trim", "cured",
+    "popcorn", "smalls", "shake", "trim", "cured", "tops",
 ]
+# Name segments (between spaced dashes) that are brands, producers or labels, never a strain.
+PREFIXES = {
+    "unprocessed", "tcvg", "cookies", "motivator", "mix", "each", "summa", "bulk",
+    "sativa", "indica", "hybrid", "concentrate", "infused", "premium", "house",
+}
+_SEGMENT_SPLIT = re.compile(r"\s+-\s*|\s*-\s+")
 _NOISE_RES = [re.compile(r"(?<![\w-])" + re.escape(w) + r"(?![\w-])", re.IGNORECASE) for w in NOISE]
 _WEIGHT_RE = re.compile(r"\b\d+(\.\d+)?\s?(g|mg|oz|grams?)\b", re.IGNORECASE)
 _LONG_NUMBER_RE = re.compile(r"\b\d{6,}\b")
@@ -23,7 +29,14 @@ _HASH_RE = re.compile(r"(?<=[A-Za-z])#")
 
 def normalize_name(raw: str) -> str:
     text = (raw or "").replace("\ufffd", " ")
-    text = text.split(" - ", 1)[0]
+    for segment in _SEGMENT_SPLIT.split(text):
+        cleaned = _clean(segment)
+        if cleaned and key_of(cleaned) not in PREFIXES:
+            return cleaned
+    return ""
+
+
+def _clean(text: str) -> str:
     text = text.split("(", 1)[0]
     for pattern in _NOISE_RES:
         text = pattern.sub(" ", text)

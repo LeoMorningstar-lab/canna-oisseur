@@ -77,12 +77,12 @@ def _cfg(names, flowers, terp_mode, thc_mode, enabled=True):
 
 
 STATES: dict[str, StateConfig] = {
-    "nv": _cfg(["product_name"], ["Marijuana Flowers/Buds"], "columns", "formula"),
-    "ut": _cfg(["strain_name"], ["Flower"], "columns", "total", enabled=False),
+    "nv": _cfg(["product_name"], ["Marijuana Flowers/Buds", "Small/Popcorn Buds"], "columns", "formula"),
+    "ut": _cfg(["strain_name"], ["Flower", "Packaged Flower", "Bulk Flower"], "columns", "total"),
     "ny": _cfg(["strain_name", "product_name"], ["Flower", "Plant, Flower - Cured"], "columns", "total_or_formula"),
-    "ca": _cfg(["strain_name", "product_name"], ["Flower"], "results", "total"),
-    "ma": _cfg(["product_name"], ["Flower"], "results", "total"),
-    "fl": _cfg(["strain_name", "product_name"], ["Flower"], "results", "total"),
+    "ca": _cfg(["strain_name", "product_name"], ["Flower", "Flower, Inhalable"], "results", "total"),
+    "ma": _cfg(["product_name"], ["Flower", "flower"], "results", "total"),
+    "fl": _cfg(["strain_name", "product_name"], ["Flower", "Flower Inhalable"], "results", "total"),
     "mi": _cfg(["product_name"], ["Flower"], "none", "total"),
     "md": _cfg(["strain_name"], ["Buds"], "none", "formula"),
 }
