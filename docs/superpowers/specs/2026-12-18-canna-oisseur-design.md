@@ -115,3 +115,7 @@ Bill also asked for a picture of the flower or bud on the card and for the app t
 - It is labeled as an illustration colored by its terpenes, so no one takes it for a photo of that jar.
 - The app icon is Bill's logo (green leaf, gold ring, "Canna-oisseur" lettering on cream), supplied by Bill.
 
+
+## Lineage sources (Bill, 2026-12-18 11:28)
+
+Accepted: Weedmaps strain pages and GrowDiaries breeder pages, besides a breeder's own page. Any conflicting cross is noted on the row. Excluded: dispensary menus, Leafly, SeedFinder. Research runs in small batches across sessions to conserve usage.
