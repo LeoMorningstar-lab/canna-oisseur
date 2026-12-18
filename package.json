@@ -1,0 +1,13 @@
+{
+  "name": "canna-oisseur",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Strain lookup for budtenders: lineage, terpene ranges and THC/CBD ranges with sources.",
+  "type": "module",
+  "scripts": {
+    "test:js": "node --test \"tests/js/**/*.test.mjs\""
+  },
+  "devDependencies": {
+    "fuse.js": "7.5.0"
+  }
+}
