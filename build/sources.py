@@ -68,6 +68,7 @@ class StateStats:
     myrcene: list[float] = field(default_factory=list)
     limonene: list[float] = field(default_factory=list)
     missing: bool = False
+    error: str = ""
     product_types: Counter = field(default_factory=Counter)
 
 
@@ -186,7 +187,7 @@ def read_state(path: str, state: str, config: StateConfig | None = None,
     if cfg.terpenes_enabled and cfg.terp_mode == "columns":
         terp_columns = {c: t for c in header if (t := canonical_terpene(c))}
     for chunk in pd.read_csv(path, keep_default_na=False, chunksize=CHUNK_ROWS, **read):
-        dates = pd.to_datetime(chunk.get("date_tested"), format="mixed", errors="coerce") \
+        dates = pd.to_datetime(chunk.get("date_tested"), format="mixed", errors="coerce", utc=True) \
             if "date_tested" in chunk else pd.Series([pd.NaT] * len(chunk), index=chunk.index)
         for (_, series), when in zip(chunk.iterrows(), dates):
             row = series.to_dict()

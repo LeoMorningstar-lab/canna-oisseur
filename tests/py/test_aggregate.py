@@ -113,3 +113,20 @@ def test_cli_smoke(tmp_path):
     text = report.read_text(encoding="utf-8")
     assert "Research queue" in text and "| nv |" in text and "missing" in text
     assert "## Product types" in text and "Marijuana Flowers/Buds (1)" in text and "Infused Edible (1)" in text
+
+
+def test_cli_one_bad_state_file_is_reported_not_fatal(tmp_path):
+    src = tmp_path / "in"
+    src.mkdir()
+    shutil.copy(ROOT / "tests" / "fixtures" / "mi-sample.csv", src / "mi-results-latest.csv")
+    (src / "md-results-latest.csv").write_text('date_tested,strain_name,product_type\n"unclosed,Buds\n', encoding="utf-8")
+    out, report = tmp_path / "s.json", tmp_path / "r.md"
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "build" / "build_data.py"), "--input-dir", str(src),
+         "--lineage", str(ROOT / "data" / "lineage.csv"), "--aliases", str(ROOT / "data" / "aliases.csv"),
+         "--out", str(out), "--report", str(report)],
+        capture_output=True, text=True,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "::warning::md" in result.stdout
+    assert "| md | failed:" in report.read_text(encoding="utf-8")

@@ -40,7 +40,12 @@ def main(argv: list[str] | None = None) -> int:
             stats[state].missing = True
             print(f"{state}: file missing, skipped")
             continue
-        state_rows = list(read_state(str(path), state, stats=stats[state]))
+        try:
+            state_rows = list(read_state(str(path), state, stats=stats[state]))
+        except Exception as exc:  # one bad file must not sink the other states
+            stats[state] = StateStats(error=f"{type(exc).__name__}: {exc}"[:200])
+            print(f"::warning::{state} could not be read: {stats[state].error}")
+            continue
         rows.extend(state_rows)
         print(f"{state}: {len(state_rows)} flower rows")
 

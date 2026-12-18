@@ -61,3 +61,14 @@ def test_invalid_utf8_bytes_do_not_stop_the_read(tmp_path):
                      + b"Blue Dream,Marijuana Flowers/Buds,2021-01-20,0.2,20.0,0.3\n")
     got = list(read_state(str(path), "nv"))
     assert [r.name for r in got] == ["Cherry Kush", "Blue Dream"]
+
+
+def test_mixed_timezone_dates(tmp_path):
+    path = tmp_path / "nv-mixed-tz.csv"
+    path.write_text(
+        "product_name,product_type,date_tested,delta_9_thc,thca\n"
+        "Cherry Kush,Marijuana Flowers/Buds,2021-01-19T10:00:00-08:00,0.16,25.87\n"
+        "Blue Dream,Marijuana Flowers/Buds,2021-01-20,0.2,20.0\n",
+        encoding="utf-8",
+    )
+    assert [r.date for r in read_state(str(path), "nv")] == ["2021-01-19", "2021-01-20"]
