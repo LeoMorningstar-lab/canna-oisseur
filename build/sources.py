@@ -180,11 +180,12 @@ def read_state(path: str, state: str, config: StateConfig | None = None,
                stats: StateStats | None = None) -> Iterator[TestRow]:
     cfg = config or STATES[state]
     stats = stats if stats is not None else StateStats()
-    header = pd.read_csv(path, dtype=str, nrows=0).columns.tolist()
+    read = dict(dtype=str, encoding="utf-8", encoding_errors="replace")
+    header = pd.read_csv(path, nrows=0, **read).columns.tolist()
     terp_columns = {}
     if cfg.terpenes_enabled and cfg.terp_mode == "columns":
         terp_columns = {c: t for c in header if (t := canonical_terpene(c))}
-    for chunk in pd.read_csv(path, dtype=str, keep_default_na=False, chunksize=CHUNK_ROWS):
+    for chunk in pd.read_csv(path, keep_default_na=False, chunksize=CHUNK_ROWS, **read):
         dates = pd.to_datetime(chunk.get("date_tested"), format="mixed", errors="coerce") \
             if "date_tested" in chunk else pd.Series([pd.NaT] * len(chunk), index=chunk.index)
         for (_, series), when in zip(chunk.iterrows(), dates):

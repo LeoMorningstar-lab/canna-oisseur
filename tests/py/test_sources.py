@@ -52,3 +52,12 @@ def test_md_formula_and_us_date():
 
 def test_ut_terpenes_disabled():
     assert STATES["ut"].terpenes_enabled is False
+
+
+def test_invalid_utf8_bytes_do_not_stop_the_read(tmp_path):
+    path = tmp_path / "nv-bad-bytes.csv"
+    header = b"product_name,product_type,date_tested,delta_9_thc,thca,beta_myrcene\n"
+    path.write_bytes(header + b"Cherry Kush \x86,Marijuana Flowers/Buds,2021-01-19,0.16,25.87,0.13\n"
+                     + b"Blue Dream,Marijuana Flowers/Buds,2021-01-20,0.2,20.0,0.3\n")
+    got = list(read_state(str(path), "nv"))
+    assert [r.name for r in got] == ["Cherry Kush", "Blue Dream"]

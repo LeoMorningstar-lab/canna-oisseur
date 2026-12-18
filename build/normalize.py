@@ -22,7 +22,7 @@ _HASH_RE = re.compile(r"(?<=[A-Za-z])#")
 
 
 def normalize_name(raw: str) -> str:
-    text = raw or ""
+    text = (raw or "").replace("\ufffd", " ")
     text = text.split(" - ", 1)[0]
     text = text.split("(", 1)[0]
     for pattern in _NOISE_RES:
