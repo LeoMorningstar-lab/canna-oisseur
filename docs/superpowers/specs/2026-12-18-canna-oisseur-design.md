@@ -107,4 +107,11 @@ Sources    Lab data: Cannlytics (CC BY 4.0) · Lineage: <breeder page>
 - Less motion: follow the phone (default) or always reduce.
 - Reset to defaults.
 
-Bill also asked for a picture of the flower or bud on the card and for the app to be "as eye appealing and user friendly as possible". The picture's source is his decision (asked 11:16); this section is updated when he answers.
+Bill also asked for a picture of the flower or bud on the card and for the app to be "as eye appealing and user friendly as possible".
+
+## Added 2026-12-18: bud illustration and app icon (Bill: "An original bud illustration drawn for the app and use the attached for the app icon")
+
+- Every card opens with an original bud illustration drawn in code (SVG), not a photo. Its colors come from the strain's leading terpene family: citrus (limonene, terpinolene, ocimene) lime and gold; earthy (myrcene, humulene, camphene) deep forest green; spicy (caryophyllene) olive with rust hairs; floral (linalool, bisabolol) green with lilac tips; piney (pinene, carene, eucalyptol) blue-green; no terpene data: neutral sage. The cluster's shape varies with the strain's name so cards don't look identical.
+- It is labeled as an illustration colored by its terpenes, so no one takes it for a photo of that jar.
+- The app icon is Bill's logo (green leaf, gold ring, "Canna-oisseur" lettering on cream), supplied by Bill.
+

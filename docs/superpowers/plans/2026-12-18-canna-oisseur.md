@@ -324,6 +324,24 @@ Behavior: first open shows the age gate (Global Constraints copy); "Yes" stores 
 
 ---
 
+### Task 8c: Bud illustration (added at Bill's request)
+
+**Files:**
+- Create: `app/js/bud.js`
+- Modify: `app/js/ui.js` (illustration at the top of the card), `app/css/app.css`
+- Test: `tests/js/bud.test.mjs`
+
+**Interfaces:**
+- Consumes: the strain shape (key, terpenes).
+- Produces: `terpeneFamily(strain) -> "citrus" | "earthy" | "spicy" | "floral" | "piney" | "neutral"` (family of the terpene with the highest median; neutral with none); `PALETTES[family] -> {calyx: [light, mid, dark], leaf, pistil, glow}`; `budVariant(key) -> 0 | 1 | 2` (stable hash); `budSvg(strain) -> string` (a complete `<svg>` with `role="img"` and an `aria-label` of "Illustration of a bud, colored by its terpenes").
+
+- [ ] **Step 1: Write failing tests:** limonene-led strain is `citrus`, myrcene-led `earthy`, β-caryophyllene-led `spicy`, linalool-led `floral`, α-pinene-led `piney`, no terpenes `neutral`; `budVariant("bluedream")` is the same on every call and within 0 to 2; `budSvg` output starts with `<svg`, contains the family's calyx colors and the aria-label, and contains no `undefined` or `NaN`.
+- [ ] **Step 2: Run; expect failures. Step 3: Implement. Step 4: Run; expect pass.**
+- [ ] **Step 5: Put the illustration at the top of the card** with a one-line caption "Illustration, colored by its terpenes"; screenshot a citrus, earthy, floral and neutral strain in light and dark.
+- [ ] **Step 6: Commit** `"Bud illustration tinted by terpenes"`.
+
+---
+
 ### Task 9: Offline, install and publish
 
 **Files:**
@@ -334,7 +352,7 @@ Behavior: first open shows the age gate (Global Constraints copy); "Yes" stores 
 - Consumes: the `build` job's `app/` folder.
 - Produces: the live site at `https://<bill's-user>.github.io/canna-oisseur/`.
 
-Behavior: the service worker pre-caches the app files and `data/strains.json` under a cache name that includes the build date; requests are served cache-first and refreshed in the background. If `data/strains.json` can't be loaded from cache or network, the app shows "Connect once to download the strain list." Manifest: name "Canna-oisseur", `start_url` and `scope` relative (`./`), `display: standalone`. Icons: an original leaf-and-glass mark drawn for this app.
+Behavior: the service worker pre-caches the app files and `data/strains.json` under a cache name that includes the build date; requests are served cache-first and refreshed in the background. If `data/strains.json` can't be loaded from cache or network, the app shows "Connect once to download the strain list." Manifest: name "Canna-oisseur", `start_url` and `scope` relative (`./`), `display: standalone`. Icons: Bill's logo (supplied 2026-12-18), resized to 192 and 512 px.
 
 - [ ] **Step 1: Add the service worker, manifest, icons and the offline message.**
 - [ ] **Step 2: Add the deploy job** (needs `build`; upload the `app/` folder as the Pages artifact and deploy with the Pages actions; permissions `pages: write`, `id-token: write`). Push; expect the workflow to succeed and the site to load.
