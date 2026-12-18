@@ -1,7 +1,7 @@
 {
   "name": "Canna-oisseur",
   "short_name": "Canna-oisseur",
-  "description": "Strain lookup for dispensary staff: lineage, terpene ranges and THC from state lab tests.",
+  "description": "Strain lookup for dispensary staff: terpene ranges, THC and aroma from state lab tests.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

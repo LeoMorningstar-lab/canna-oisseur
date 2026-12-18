@@ -1,4 +1,3 @@
-import { keyOf } from "./normalize.js";
 import { TERPENES } from "./terpenes.js";
 
 export const LAB_SOURCE = {
@@ -29,15 +28,13 @@ function aromaLine(top) {
   return words.length ? `${words.join(", ")} (from its terpenes)` : null;
 }
 
-export function cardModel(strain, byKey) {
+export function cardModel(strain) {
   const terpenes = strain.terpenes ?? [];
-  const lineage = strain.lineage ?? null;
   const top = terpenes.slice(0, 3);
   const tested = Math.max(0, ...terpenes.map((t) => t.n ?? 0));
   const states = (strain.terpStates ?? []).join(", ");
 
   const missing = [];
-  if (!lineage) missing.push("Lineage not on file");
   if ((strain.tests ?? 0) === 0) {
     missing.push("No lab tests on file");
   } else {
@@ -46,18 +43,9 @@ export function cardModel(strain, byKey) {
   }
 
   const sources = [{ ...LAB_SOURCE }];
-  if (lineage?.source?.url) sources.push({ label: `Lineage: ${lineage.source.title}`, url: lineage.source.url });
 
   return {
     title: strain.name,
-    type: lineage?.type || null,
-    breeder: lineage?.breeder || null,
-    lineage: lineage
-      ? lineage.parents.map((name) => {
-          const k = keyOf(name);
-          return { name, key: byKey.has(k) ? k : null };
-        })
-      : null,
     terpTop: top.map((t) => ({ name: terpName(t.id), range: formatRange(t, 2) })),
     terpMore: terpenes.slice(3).map((t) => ({ name: terpName(t.id), range: formatRange(t, 2) })),
     terpNote: terpenes.length

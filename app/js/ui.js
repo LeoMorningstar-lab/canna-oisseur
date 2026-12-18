@@ -50,28 +50,14 @@ function terpRows(terps, ranges, scaleMax) {
   });
 }
 
-function renderCard(strain, byKey) {
-  const card = cardModel(strain, byKey);
+function renderCard(strain) {
+  const card = cardModel(strain);
   const art = el("div", { class: "hero-art" });
   art.innerHTML = budSvg(strain); // our own generated SVG; no strain text is placed in it
   const parts = [
     el("figure", { class: "hero" }, art, el("figcaption", {}, "Illustration, colored by its terpenes")),
     el("h1", { tabindex: "-1" }, card.title),
   ];
-
-  const origin = [];
-  if (card.type) origin.push(el("span", {}, `${card.type} (breeder's description)`));
-  if (card.breeder) origin.push(el("span", {}, `Bred by ${card.breeder}`));
-  if (origin.length) parts.push(el("p", { class: "origin" }, origin));
-
-  if (card.lineage) {
-    const cross = [];
-    card.lineage.forEach((parent, i) => {
-      if (i) cross.push(el("span", { class: "times", "aria-label": "crossed with" }, "×"));
-      cross.push(parent.key ? el("a", { href: `#${parent.key}` }, parent.name) : el("span", {}, parent.name));
-    });
-    parts.push(el("section", { class: "facet" }, el("h2", {}, "Lineage"), el("p", { class: "cross" }, cross)));
-  }
 
   if (card.terpTop.length) {
     const terps = strain.terpenes;
@@ -130,7 +116,7 @@ function renderNotFound(query, closest) {
 function renderIntro(data) {
   const dates = data.labDates ? ` Lab results run from ${data.labDates.from.slice(0, 4)} to ${data.labDates.to.slice(0, 4)}.` : "";
   return el("section", { class: "intro" },
-    el("p", {}, `Type a strain name to see its lineage, terpenes and THC. ${data.strains.length.toLocaleString()} strains on file.${dates}`),
+    el("p", {}, `Type a strain name to see its terpenes, THC and aroma. ${data.strains.length.toLocaleString()} strains on file.${dates}`),
     el("p", {}, "Batches vary, so the jar's lab label is the final word."));
 }
 
@@ -169,7 +155,7 @@ export function mountApp(root, data, search) {
     }
     input.value = strain.name;
     input.blur();
-    result.replaceChildren(renderCard(strain, byKey));
+    result.replaceChildren(renderCard(strain));
     window.scrollTo(0, 0);
     result.querySelector("h1")?.focus({ preventScroll: true });
   }

@@ -36,8 +36,7 @@ test("formatRange uses an en dash and collapses equal ends", () => {
 test("full strain card", () => {
   const card = cardModel(full, byKey);
   assert.equal(card.title, "Blue Dream");
-  assert.equal(card.type, "Hybrid");
-  assert.equal(card.breeder, "Example Breeder");
+  assert.equal("lineage" in card, false);
   assert.deepEqual(card.terpTop.map((t) => t.name), ["Myrcene", "Limonene", "β-Caryophyllene"]);
   assert.equal(card.terpTop[2].range, "0.21–0.58%");
   assert.equal(card.terpMore.length, 2);
@@ -45,16 +44,11 @@ test("full strain card", () => {
   assert.equal(card.thc, "17.2–24.1%");
   assert.equal(card.cbd, null);
   assert.equal(card.aroma, "musky, citrus, spicy, earthy (from its terpenes)");
-  assert.deepEqual(card.sources, [LAB, { label: "Lineage: Example page", url: "https://example.org/blue-dream" }]);
+  assert.deepEqual(card.sources, [LAB]);
   assert.deepEqual(card.missing, []);
 });
 
-test("parents link only when the parent is in the app", () => {
-  const card = cardModel(full, byKey);
-  assert.deepEqual(card.lineage, [{ name: "Blueberry", key: "blueberry" }, { name: "Haze", key: null }]);
-});
-
-test("lineage-only strain says no lab tests and never undefined or NaN", () => {
+test("a strain with no lab tests says so and never undefined or NaN", () => {
   const strain = { ...full, key: "applefritter", name: "Apple Fritter", tests: 0, states: [], terpStates: [], thc: null, terpenes: [] };
   const card = cardModel(strain, byKey);
   assert.deepEqual(card.missing, ["No lab tests on file"]);
@@ -63,13 +57,12 @@ test("lineage-only strain says no lab tests and never undefined or NaN", () => {
   assert.ok(!/undefined|NaN/.test(JSON.stringify(card)));
 });
 
-test("THC-only strain without lineage lists what is missing", () => {
+test("THC-only strain lists what is missing", () => {
   const strain = { key: "skunkberry", name: "Skunkberry", aliases: [], tests: 4, states: ["MI"], terpStates: [],
     thc: { n: 4, lo: 18.2, hi: 23.1 }, cbd: null, terpenes: [], lineage: null };
   const card = cardModel(strain, byKey);
-  assert.deepEqual(card.missing, ["Lineage not on file", "No terpene lab data on file"]);
+  assert.deepEqual(card.missing, ["No terpene lab data on file"]);
   assert.equal(card.aroma, null);
-  assert.equal(card.type, null);
   assert.deepEqual(card.sources, [LAB]);
   assert.ok(!/undefined|NaN/.test(JSON.stringify(card)));
 });

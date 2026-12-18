@@ -119,3 +119,7 @@ Bill also asked for a picture of the flower or bud on the card and for the app t
 ## Lineage sources (Bill, 2026-12-18 11:28)
 
 Accepted: Weedmaps strain pages and GrowDiaries breeder pages, besides a breeder's own page. Any conflicting cross is noted on the row. Excluded: dispensary menus, Leafly, SeedFinder. Research runs in small batches across sessions to conserve usage.
+
+## Changed 2026-12-18 11:42: lineage removed (Bill: "get rid of lineage because nothing comes up on it at all")
+
+Only 7 strains had sourced lineage, so cards no longer show lineage, breeder or type, and the About page drops its lineage section. The 7 researched rows stay in `data/lineage.csv` for possible later use. Lineage research (plan Tasks 10 and 11) is cancelled.
