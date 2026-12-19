@@ -371,3 +371,5 @@ a:hover { text-decoration-thickness: 2px; }
 .feel-strength strong { font-size: 1.2rem; margin-right: 0.35rem; }
 .feel .big { margin-top: 0.35rem; font-variant-numeric: normal; }
 .feel-from { font-size: 0.9rem; color: var(--ink-soft); }
+
+.genetics .cross { font-size: 1.1rem; font-weight: 600; }

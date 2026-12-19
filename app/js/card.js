@@ -1,3 +1,4 @@
+import { keyOf } from "./normalize.js";
 import { TERPENES } from "./terpenes.js";
 
 export const LAB_SOURCE = {
@@ -56,5 +57,24 @@ export function cardModel(strain) {
     aroma: aromaLine(top),
     sources,
     missing,
+  };
+}
+
+// Genetics researched from breeder pages (spec "Added 12-19"); without a row, a web search for it.
+export function geneticsModel(strain, byKey) {
+  const lin = strain?.lineage;
+  if (!lin || !lin.parents?.length) {
+    return { lookup: `https://duckduckgo.com/?q=${encodeURIComponent(`${strain.name} strain genetics breeder`)}` };
+  }
+  return {
+    parents: lin.parents.map((name) => {
+      const key = keyOf(name);
+      return { name, key: byKey.has(key) ? key : null };
+    }),
+    breeder: lin.breeder || "",
+    type: lin.type || "",
+    aroma: lin.aroma ?? [],
+    notes: lin.notes || "",
+    source: lin.source,
   };
 }

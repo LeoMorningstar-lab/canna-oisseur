@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cardModel, formatRange } from "../../app/js/card.js";
+import { cardModel, formatRange, geneticsModel } from "../../app/js/card.js";
 import { TERPENES } from "../../app/js/terpenes.js";
 
 const LAB = { label: "Lab data: Cannlytics (CC BY 4.0)", url: "https://huggingface.co/datasets/cannlytics/cannabis_results" };
@@ -70,4 +70,21 @@ test("THC-only strain lists what is missing", () => {
 test("a single terpene test reads 'test'", () => {
   const strain = { ...full, terpenes: [terp("beta_myrcene", 0.3, 0.3, 0.3, 1)], terpStates: ["NV"] };
   assert.equal(cardModel(strain, byKey).terpNote, "from 1 lab test (NV) · batches vary, check the label");
+});
+
+const choco = { key: "chocolope", name: "Chocolope", lineage: { parents: ["Chocolate Thai", "Cannalope Haze"], breeder: "DNA Genetics",
+  type: "Mostly sativa", aroma: ["cocoa", "coffee"], notes: "", source: { title: "DNA Genetics: Chocolope", url: "https://example.org/c", accessed: "2026-12-19" } } };
+
+test("genetics links a parent only when it is on file", () => {
+  const g = geneticsModel(choco, new Map([["chocolatethai", {}]]));
+  assert.deepEqual(g.parents, [{ name: "Chocolate Thai", key: "chocolatethai" }, { name: "Cannalope Haze", key: null }]);
+  assert.equal(g.breeder, "DNA Genetics");
+  assert.equal(g.type, "Mostly sativa");
+  assert.deepEqual(g.aroma, ["cocoa", "coffee"]);
+  assert.equal(g.source.url, "https://example.org/c");
+});
+
+test("missing genetics gives a look-up search link", () => {
+  assert.deepEqual(geneticsModel({ key: "x", name: "Gelato #33", lineage: null }, new Map()),
+    { lookup: "https://duckduckgo.com/?q=Gelato%20%2333%20strain%20genetics%20breeder" });
 });

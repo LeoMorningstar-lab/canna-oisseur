@@ -1,5 +1,5 @@
 import { budSvg } from "./bud.js";
-import { cardModel } from "./card.js";
+import { cardModel, geneticsModel } from "./card.js";
 import { feelModel, strengthScale } from "./feel.js";
 
 // Small DOM helper: el("p", {class: "x"}, "text", childNode). Text is always set as text, never HTML.
@@ -71,7 +71,32 @@ function renderFeel(feel) {
   return section;
 }
 
-function renderCard(strain, scale) {
+const outLink = (href, text) => el("a", { href, target: "_blank", rel: "noopener noreferrer" }, text);
+
+function renderGenetics(g) {
+  const section = el("section", { class: "facet genetics" }, el("h2", {}, "Genetics"));
+  if (g.lookup) {
+    section.append(el("p", {}, "Genetics not on file yet. ", outLink(g.lookup, "Look up genetics")));
+    return section;
+  }
+  const cross = el("p", { class: "cross" });
+  g.parents.forEach((p, i) => {
+    if (i) cross.append(" × ");
+    cross.append(p.key ? el("a", { href: `#${p.key}` }, p.name) : p.name);
+  });
+  section.append(cross);
+  const meta = [g.breeder && `Bred by ${g.breeder}`, g.type].filter(Boolean).join(" · ");
+  if (meta) section.append(el("p", {}, meta));
+  if (g.aroma.length) section.append(el("p", {}, `Breeder’s aroma notes: ${g.aroma.join(", ")}`));
+  if (g.notes) section.append(el("p", { class: "note" }, g.notes));
+  if (g.source?.url) {
+    section.append(el("p", { class: "note" }, "Source: ", outLink(g.source.url, g.source.title || "breeder page"),
+      g.source.accessed ? `, checked ${g.source.accessed}` : ""));
+  }
+  return section;
+}
+
+function renderCard(strain, scale, byKey = new Map()) {
   const card = cardModel(strain);
   const art = el("div", { class: "hero-art" });
   art.innerHTML = budSvg(strain); // our own generated SVG; no strain text is placed in it
@@ -81,6 +106,7 @@ function renderCard(strain, scale) {
   ];
   const feel = feelModel(strain, scale);
   if (feel) parts.push(renderFeel(feel));
+  parts.push(renderGenetics(geneticsModel(strain, byKey)));
 
   if (card.terpTop.length) {
     const terps = strain.terpenes;
@@ -179,7 +205,7 @@ export function mountApp(root, data, search) {
     }
     input.value = strain.name;
     input.blur();
-    result.replaceChildren(renderCard(strain, scale));
+    result.replaceChildren(renderCard(strain, scale, byKey));
     window.scrollTo(0, 0);
     result.querySelector("h1")?.focus({ preventScroll: true });
   }
