@@ -36,7 +36,7 @@ jobs:
       - name: Build strains.json
         run: >-
           python build/build_data.py --input-dir sources --lineage data/lineage.csv
-          --aliases data/aliases.csv --out app/data/strains.json --report build-report.md
+          --aliases data/aliases.csv --not-found data/lineage-not-found.csv --out app/data/strains.json --report build-report.md
       - name: Floor check against the last published data
         run: |
           if git fetch -q origin data 2>/dev/null; then

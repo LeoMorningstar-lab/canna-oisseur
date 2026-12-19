@@ -16,7 +16,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from build.aggregate import aggregate, write_report  # noqa: E402
-from build.lineage import load_aliases, load_lineage  # noqa: E402
+from build.lineage import load_aliases, load_lineage, load_not_found  # noqa: E402
 from build.normalize import key_of  # noqa: E402
 from build.sources import STATES, StateStats, read_state  # noqa: E402
 
@@ -25,6 +25,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--input-dir", required=True)
     parser.add_argument("--lineage", required=True)
+    parser.add_argument("--not-found", help="strains checked with no published genetics")
     parser.add_argument("--aliases", required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--report", required=True)
@@ -61,7 +62,8 @@ def main(argv: list[str] | None = None) -> int:
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    write_report(stats, data, args.report, rare)
+    not_found = load_not_found(args.not_found) if args.not_found else set()
+    write_report(stats, data, args.report, rare, not_found=not_found)
     print(f"{len(data['strains'])} strains written to {out}")
     return 0
 

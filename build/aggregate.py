@@ -52,6 +52,8 @@ def _lineage_json(entry: Lineage) -> dict:
         "parents": entry.parents,
         "breeder": entry.breeder,
         "type": entry.type,
+        "aroma": entry.aroma,
+        "notes": entry.notes,
         "source": {"title": entry.source_title, "url": entry.source_url, "accessed": entry.accessed},
     }
 
@@ -134,7 +136,7 @@ def aggregate(rows: Iterable[TestRow], lineage: dict[str, Lineage], aliases: dic
 
 
 def write_report(stats_by_state: dict[str, StateStats], data: dict, path: str,
-                 single_names: Counter | None = None) -> None:
+                 single_names: Counter | None = None, not_found: set[str] = frozenset()) -> None:
     lines = ["# Canna-oisseur build report", "", f"Generated {data['generated']}; "
              f"{len(data['strains'])} strains; lab dates {data['labDates']}.", "",
              "## Per state", "",
@@ -155,9 +157,9 @@ def write_report(stats_by_state: dict[str, StateStats], data: dict, path: str,
         if not st.missing and not st.error:
             top = ", ".join(f"{name or '(blank)'} ({count})" for name, count in st.product_types.most_common(10))
             lines.append(f"- {state}: {top}")
-    lines += ["", "## Research queue (most-tested strains without lineage)", "",
+    lines += ["", "## Research queue (most-tested strains with no genetics row and not yet checked)", "",
               "| rank | name | tests | states |", "|---|---|---|---|"]
-    queue = [s for s in data["strains"] if not s["lineage"]][:200]
+    queue = [s for s in data["strains"] if not s["lineage"] and s["key"] not in not_found][:500]
     for i, s in enumerate(queue, 1):
         lines.append(f"| {i} | {s['name']} | {s['tests']} | {', '.join(s['states'])} |")
     lines += ["", "## Alias candidates (names seen only once or twice)", ""]

@@ -104,6 +104,7 @@ def test_cli_smoke(tmp_path):
     result = subprocess.run(
         [sys.executable, str(ROOT / "build" / "build_data.py"), "--input-dir", str(src),
          "--lineage", str(ROOT / "data" / "lineage.csv"), "--aliases", str(ROOT / "data" / "aliases.csv"),
+         "--not-found", str(ROOT / "data" / "lineage-not-found.csv"),
          "--out", str(out), "--report", str(report)],
         capture_output=True, text=True,
     )
@@ -135,3 +136,19 @@ def test_cli_one_bad_state_file_is_reported_not_fatal(tmp_path):
 def test_implausible_dates_ignored_for_lab_dates():
     rows = [row("Blue Dream", date="2008-11-12"), row("Blue Dream", date="2021-05-01"), row("Blue Dream", date="2022-02-02")]
     assert aggregate(rows, {}, {})["labDates"] == {"from": "2021-05-01", "to": "2022-02-02"}
+
+
+def test_lineage_json_carries_aroma_and_notes():
+    entry = Lineage("Apple Fritter", ["Sour Apple", "Animal Cookies"], "Lumpy", "Hybrid", "t",
+                    "https://example.org/a", "2026-12-19", "also sold as X", aroma=["apple", "vanilla"])
+    lin = aggregate([], {"applefritter": entry}, {})["strains"][0]["lineage"]
+    assert lin["aroma"] == ["apple", "vanilla"] and lin["notes"] == "also sold as X"
+
+
+def test_report_queue_skips_strains_checked_and_not_found(tmp_path):
+    from build.aggregate import write_report
+    data = aggregate([row("Chocolope")] * 3 + [row("Runtz")] * 3, {}, {})
+    out = tmp_path / "r.md"
+    write_report({}, data, str(out), not_found={"chocolope"})
+    queue = out.read_text(encoding="utf-8").split("## Research queue")[1].split("## ")[0]
+    assert "Runtz" in queue and "Chocolope" not in queue
