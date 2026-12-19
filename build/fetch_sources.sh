@@ -9,4 +9,13 @@ for st in nv ut ny ca ma fl mi md; do
   echo "Downloading $st"
   curl -fL --retry 3 --retry-delay 5 -o "$dir/$st-results-latest.csv" "$base/$st/$st-results-latest.csv"
 done
+# Connecticut: the state's Cannabis Product Registry (public domain), flower forms only, reshaped for the reader.
+echo "Downloading ct"
+if curl -fsSL --retry 3 --retry-delay 5 -G "https://data.ct.gov/resource/egd5-wb6r.csv" \
+    --data-urlencode "\$where=dosage_form in('Usable Marijuana','Raw material (flower)','Flower','Raw Flower')" \
+    --data-urlencode "\$limit=100000" -o "$dir/ct-registry.csv"; then
+  python -m build.ct_registry "$dir/ct-registry.csv" "$dir/ct-results-latest.csv"
+else
+  echo "::warning::Connecticut registry download failed; building without it"
+fi
 ls -la "$dir"

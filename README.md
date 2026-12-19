@@ -27,5 +27,6 @@ Decisions from the first full build (2026-12-18):
 - Lab files are read as UTF-8 with bad bytes replaced, and mixed time-zone dates are read as UTC dates.
 - A state file that can't be read is listed as failed in the build report; the other states still build.
 - Names shorter than two characters and a short list of non-strain labels (GH, OG, CBD and similar) are dropped. Lab dates before 2014 are ignored for the date range.
+- Connecticut: read from the state's Cannabis Product Registry (data.ct.gov, dataset egd5-wb6r, public domain) by `build/ct_registry.py`, which keeps flower forms, drops pre-rolls and pulls the strain out of names like "Brand 3.5g Strain (I) 01793". One row per registered product, from 2015 to the present.
 - Known gaps: Utah puts most strain names inside a long product description, California shows terpenes on few flower rows, Massachusetts leaves the product type blank on most rows (those rows are skipped), and Michigan results end in early 2023 because they came from a one-time public records release.
 - Schedule: GitHub pauses scheduled workflows in public repositories after 60 days with no repository activity. If the monthly build stops, turn it back on from the Actions tab or push any commit.

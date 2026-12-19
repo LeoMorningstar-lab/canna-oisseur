@@ -5,7 +5,7 @@
 //   Santiago et al., Cannabis and Cannabinoid Research 4 (2019); Finlay et al., Frontiers in Pharmacology 11 (2020).
 import { TERPENES } from "./terpenes.js";
 
-const STATE_NAMES = { NV: "Nevada", UT: "Utah", NY: "New York", CA: "California", MA: "Massachusetts", FL: "Florida", MI: "Michigan", MD: "Maryland" };
+const STATE_NAMES = { NV: "Nevada", UT: "Utah", NY: "New York", CA: "California", MA: "Massachusetts", FL: "Florida", MI: "Michigan", MD: "Maryland", CT: "Connecticut" };
 const KIND = {
   beta_myrcene: "monoterpene", d_limonene: "monoterpene", alpha_pinene: "monoterpene", beta_pinene: "monoterpene",
   terpinolene: "monoterpene", alpha_ocimene: "monoterpene", beta_ocimene: "monoterpene", camphene: "monoterpene",

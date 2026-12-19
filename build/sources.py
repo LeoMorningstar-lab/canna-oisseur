@@ -85,6 +85,8 @@ STATES: dict[str, StateConfig] = {
     "fl": _cfg(["strain_name", "product_name"], ["Flower", "Flower Inhalable"], "results", "total"),
     "mi": _cfg(["product_name"], ["Flower"], "none", "total"),
     "md": _cfg(["strain_name"], ["Buds"], "none", "formula"),
+    # Connecticut product registry, reshaped by build/ct_registry.py (product_type is already "Flower").
+    "ct": _cfg(["product_name"], ["Flower"], "columns", "formula"),
 }
 
 
