@@ -5,6 +5,7 @@ Canna-oisseur is a free, installable web app for budtenders. Type a strain name 
 ## Data credits
 
 - Lab results: Cannlytics, "cannabis_results" (CC BY 4.0), https://huggingface.co/datasets/cannlytics/cannabis_results
+- Connecticut lab results: Connecticut Department of Consumer Protection, Cannabis Product Registry (public domain), https://data.ct.gov/d/egd5-wb6r
 - Search: Fuse.js (Apache-2.0).
 
 ## Running the tests

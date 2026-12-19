@@ -27,3 +27,17 @@ def test_small_state_changes_are_ignored():
 
 def test_no_previous_data_passes():
     assert floor_problems(None, data({"ca": 10})) == []
+
+
+def terp_data(counts):
+    strains = []
+    for state, n in counts.items():
+        strains += [{"key": f"{state}{i}", "states": [state], "terpStates": [state]} for i in range(n)]
+    return {"strains": strains}
+
+
+def test_losing_a_states_terpenes_fails_even_if_strains_remain():
+    previous = terp_data({"ct": 600})
+    current = {"strains": [{"key": f"ct{i}", "states": ["ct"], "terpStates": []} for i in range(600)]}
+    problems = floor_problems(previous, current)
+    assert any("terpene" in p and "ct" in p for p in problems)

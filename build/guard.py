@@ -15,8 +15,8 @@ MIN_STATE_RATIO = 0.5    # and every sizable state keeps at least half its strai
 MIN_STATE_STRAINS = 100  # states smaller than this are not checked on their own
 
 
-def _state_counts(data: dict) -> Counter:
-    return Counter(state for strain in data.get("strains", []) for state in strain.get("states", []))
+def _state_counts(data: dict, field: str = "states") -> Counter:
+    return Counter(state for strain in data.get("strains", []) for state in strain.get(field) or [])
 
 
 def floor_problems(previous: dict | None, current: dict) -> list[str]:
@@ -26,11 +26,13 @@ def floor_problems(previous: dict | None, current: dict) -> list[str]:
     old_total, new_total = len(previous["strains"]), len(current.get("strains", []))
     if new_total < MIN_TOTAL_RATIO * old_total:
         problems.append(f"strain count fell from {old_total} to {new_total} (floor {MIN_TOTAL_RATIO:.0%})")
-    old_states, new_states = _state_counts(previous), _state_counts(current)
-    for state, old in sorted(old_states.items()):
-        new = new_states.get(state, 0)
-        if old >= MIN_STATE_STRAINS and new < MIN_STATE_RATIO * old:
-            problems.append(f"{state}: strains fell from {old} to {new}")
+    for field, what in (("states", "strains"), ("terpStates", "strains with terpene results")):
+        # Terpenes too: a renamed terpene column would empty them while every strain still appears.
+        old_states, new_states = _state_counts(previous, field), _state_counts(current, field)
+        for state, old in sorted(old_states.items()):
+            new = new_states.get(state, 0)
+            if old >= MIN_STATE_STRAINS and new < MIN_STATE_RATIO * old:
+                problems.append(f"{state}: {what} fell from {old} to {new}")
     return problems
 
 

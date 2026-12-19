@@ -16,6 +16,6 @@ if curl -fsSL --retry 3 --retry-delay 5 -G "https://data.ct.gov/resource/egd5-wb
     --data-urlencode "\$limit=100000" -o "$dir/ct-registry.csv"; then
   python -m build.ct_registry "$dir/ct-registry.csv" "$dir/ct-results-latest.csv"
 else
-  echo "::warning::Connecticut registry download failed; building without it"
+  echo "::warning::Connecticut registry download failed; the floor check will hold this update and keep last month's data live"
 fi
 ls -la "$dir"
