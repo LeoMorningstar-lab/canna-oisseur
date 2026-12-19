@@ -23,11 +23,14 @@ TERPENE_COLUMNS = {
 OUT_COLUMNS = ["product_name", "product_type", "date_tested", "delta_9_thc", "thca", "cbd", "cbda", *TERPENE_COLUMNS.values()]
 
 _PREROLL = re.compile(r"pre[-\s]?rolls?|\bcones?\b|\bjoints?\b|\bblunts?\b|\bdogwalkers?\b", re.IGNORECASE)
-_THC_LABEL = re.compile(r"\bT[AC]?\s?\d+(\.\d+)?\s?%|\b\d+(\.\d+)?\s?%", re.IGNORECASE)
+_THC_LABEL = re.compile(r"\b[TC][AC]?\s?\d+(\.\d+)?\s?%|\b\d+(\.\d+)?\s?%", re.IGNORECASE)
 _TYPE_TAG = re.compile(r"\((I|S|H)\)|(?<=\s)[ISH](?=\s|$)")
 _TRAILING_IDS = re.compile(r"(\s+\d{4,6})+\s*$")
 _WEIGHT = re.compile(r"\b\d*\.?\d+\s?(g|oz)\b", re.IGNORECASE)
-_PACKAGING = re.compile(r"\b(whole flower|flower|pre-?pack|pocket pack|smalls|select grind|grind|second cut)\b", re.IGNORECASE)
+_PACKAGING = re.compile(r"\b(whole flower|flower|pre-?pack|pocket pack|\d+\s*pack|smalls|select grind|grind|second cut|"
+                        r"pr minis|minis|shorties|part:timers)(?=\s|$)", re.IGNORECASE)
+# Brand or size words Connecticut producers put before the strain (found in the 12-19 build).
+_LEADING = re.compile(r"^(AGL|Brix Cannabis|all:hours|SF|Some Serious|Small)\s+", re.IGNORECASE)
 
 
 def is_preroll(name: str) -> bool:
@@ -35,8 +38,10 @@ def is_preroll(name: str) -> bool:
 
 
 def _tidy(text: str) -> str:
-    text = _PACKAGING.sub(" ", text)
-    return " ".join(text.split()).strip(" -|.,")
+    text = " ".join(_PACKAGING.sub(" ", text).split())
+    while _LEADING.match(text):
+        text = _LEADING.sub("", text, count=1)
+    return text.strip(" -|.,")
 
 
 def ct_strain_name(raw: str) -> str:

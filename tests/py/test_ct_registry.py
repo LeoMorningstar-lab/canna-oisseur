@@ -15,6 +15,13 @@ from build.sources import read_state
     ("Lung Buster Whole Flower 3.5g (H) 00806", "Lung Buster"),
     ("Curaleaf Whole Flower 3.5g Rare Darkness (I)", "Rare Darkness"),
     ("MF-107 Flower T23.90% S 01203", "MF-107"),
+    ("AGL 5 Pack Minis Animal Face 20711", "Animal Face"),
+    ("Brix Cannabis Permanent Marker 3.5g 00412", "Permanent Marker"),
+    ("all:hours Mule Fuel part:timers 7g 01022", "Mule Fuel"),
+    ("Some Serious Lemon OG 3.5g 00175", "Lemon OG"),
+    ("SF Durban Z 3.5g 00901", "Durban Z"),
+    ("Small Cherry Maui Wowie 14g 00377", "Cherry Maui Wowie"),
+    ("Green G PR Minis 0311", "Green G"),
 ])
 def test_ct_strain_name(raw, name):
     assert ct_strain_name(raw) == name
