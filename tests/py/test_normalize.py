@@ -31,3 +31,8 @@ def test_digits_only_name_is_not_a_strain():
     from build.normalize import is_strain_name
     assert is_strain_name("100") is False
     assert is_strain_name("707 Headband") is True
+
+
+def test_stray_control_characters_cannot_break_a_state():
+    from build.normalize import normalize_name
+    assert normalize_name("Blue\x000\x00 Dream") == "Blue0 Dream"

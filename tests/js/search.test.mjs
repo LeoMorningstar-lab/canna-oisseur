@@ -60,3 +60,10 @@ test("Enter on a partial name opens the most-tested strain it starts", () => {
   assert.equal(s.lookup("wedding c").strain.key, "weddingcake");
   assert.equal(s.lookup("we").strain, null);
 });
+
+test("Enter doesn't jump across a number to a different strain", () => {
+  const s = createSearch([{ key: "chem91", name: "Chem 91", aliases: [] }, { key: "og18", name: "OG 18", aliases: [] }]);
+  assert.equal(s.lookup("Chem 9").strain, null);
+  assert.equal(s.lookup("OG 1").strain, null);
+  assert.equal(s.lookup("Chem").strain.key, "chem91");
+});

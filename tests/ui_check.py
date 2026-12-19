@@ -19,10 +19,10 @@ async def main():
         await page.goto("http://localhost:8765/")
         await page.get_by_role("button", name="Yes, I'm 21+").click()
         await page.wait_for_timeout(300)
-        results["yes_shows_loading"] = await page.evaluate("[...document.querySelectorAll('.gate button')].every(b => b.disabled) && document.body.innerText.includes('Loading')")
+        results["yes_shows_loading"] = await page.evaluate("[...document.querySelectorAll('.gate button')].every(b => b.disabled) && document.activeElement?.textContent?.startsWith('Loading')")
         await page.wait_for_selector("#q", timeout=10000)
         # Search box semantics and no live region on the whole card
-        results["combobox_hints"] = await page.evaluate("document.querySelector('#q').getAttribute('aria-autocomplete') === 'list' && document.querySelector('#q').hasAttribute('aria-expanded')")
+        results["combobox_hints"] = await page.evaluate("document.querySelector('#q').getAttribute('aria-autocomplete') === 'list' && !document.querySelector('#q').hasAttribute('role')")
         results["result_not_live"] = await page.evaluate("!document.querySelector('#result').hasAttribute('aria-live')")
         await page.fill("#q", "Blue Dre")
         await page.wait_for_timeout(200)

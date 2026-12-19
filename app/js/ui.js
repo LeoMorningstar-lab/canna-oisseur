@@ -31,7 +31,9 @@ export function mountAgeGate(root, onYes) {
   // On a slow first visit the strain list takes a moment; say so, and don't start a second download.
   function confirm() {
     for (const button of gate.querySelectorAll("button")) button.disabled = true;
-    gate.append(el("p", { class: "message", role: "status" }, "Loading the strain list…"));
+    const loading = el("p", { class: "message", role: "status", tabindex: "-1" }, "Loading the strain list…");
+    gate.append(loading);
+    loading.focus(); // the button that had focus is now disabled
     onYes();
   }
   const gate = el("section", { class: "gate", "aria-labelledby": "gate-title" },
@@ -190,7 +192,7 @@ export function mountApp(root, data, search) {
   const input = el("input", {
     id: "q", type: "search", placeholder: "Strain name", autocomplete: "off",
     autocapitalize: "words", spellcheck: "false", enterkeyhint: "search", "aria-controls": "suggestions",
-    role: "combobox", "aria-autocomplete": "list", "aria-expanded": "false",
+    "aria-autocomplete": "list",
   });
   const status = el("p", { id: "suggest-status", class: "sr-only", "aria-live": "polite" });
   const list = el("ul", { class: "suggestions", id: "suggestions", "aria-label": "Suggestions" });
@@ -208,7 +210,6 @@ export function mountApp(root, data, search) {
 
   const clearSuggestions = () => {
     list.replaceChildren();
-    input.setAttribute("aria-expanded", "false");
     status.textContent = "";
   };
   // Tapping the card that's already open has no hash change to react to, so re-show it directly.
@@ -240,7 +241,6 @@ export function mountApp(root, data, search) {
     const items = search.suggest(input.value, 8);
     list.replaceChildren(...items.map((s) =>
       el("li", {}, el("button", { type: "button", onclick: () => open(s.key) }, s.name))));
-    input.setAttribute("aria-expanded", String(items.length > 0));
     status.textContent = !input.value.trim() ? "" : items.length === 1 ? "1 suggestion" : `${items.length} suggestions`;
   });
   input.addEventListener("keydown", (event) => {

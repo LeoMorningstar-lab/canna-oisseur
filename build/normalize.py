@@ -32,7 +32,7 @@ _LOT_RE = re.compile(r"\blot\s*#?\s*(?=[A-Za-z0-9-]*\d)[A-Za-z0-9-]+", re.IGNORE
 # UTF-8 text that was decoded as Windows-1252 somewhere upstream ("PiÃ±ata").
 _MOJIBAKE = ("\u00c3", "\u00e2\u20ac", "\u00c2")
 _NOISE_RES = [re.compile(r"(?<!\w)" + re.escape(w) + r"(?!\w)", re.IGNORECASE) for w in NOISE]
-_WEIGHT_RE = re.compile(r"\b\d+(\.\d+)?\s?(g|mg|oz|grams?)\b|\b\d+/\d+\s?(oz|g)\b", re.IGNORECASE)
+_WEIGHT_RE = re.compile(r"\b\d+(\.\d+)?\s?(g|mg|oz|grams?)\b|\b\d+/\d+(\s?(oz|g))?\b", re.IGNORECASE)
 _PARENS_RE = re.compile(r"\([^)]*\)")
 # Real strain names that contain a noise word; masked so the noise pass leaves them whole.
 PROTECTED = ["big bud", "moon flower", "dry ice"]
@@ -43,7 +43,7 @@ _HASH_RE = re.compile(r"(?<=[A-Za-z])#")
 
 
 def normalize_name(raw: str) -> str:
-    text = _repair((raw or "").replace("\ufffd", " "))
+    text = _repair((raw or "").replace("\ufffd", " ").replace("\x00", ""))
     for segment in _SEGMENT_SPLIT.split(text):
         cleaned = _clean(segment)
         if cleaned and key_of(cleaned) not in PREFIXES and not _CODE_RE.match(cleaned):
@@ -63,7 +63,9 @@ def _repair(text: str) -> str:
 
 
 def _clean(text: str) -> str:
-    text = _PARENS_RE.sub(" ", text).split("(", 1)[0]
+    while _PARENS_RE.search(text):  # nested groups take more than one pass
+        text = _PARENS_RE.sub(" ", text)
+    text = text.split("(", 1)[0].replace(")", " ")
     kept: list[str] = []
     for pattern in _PROTECTED_RES:
         def mask(match: re.Match) -> str:

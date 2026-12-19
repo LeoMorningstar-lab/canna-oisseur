@@ -35,7 +35,9 @@ export function createSearch(strains) {
     const exact = exactFor(k);
     if (exact) return { strain: exact, closest: [] };
     // Enter on a partial name opens the most-tested strain it starts (strains are sorted that way).
-    const prefix = k.length >= MIN_PREFIX ? strains.find((s) => startsWith(s, k)) : null;
+    // ...but never across a number: "Chem 9" shouldn't open "Chem 91".
+    const crossesNumber = (s) => /\d$/.test(k) && /\d/.test(s.key[k.length] ?? "");
+    const prefix = k.length >= MIN_PREFIX ? strains.find((s) => startsWith(s, k) && !crossesNumber(s)) : null;
     if (prefix) return { strain: prefix, closest: [] };
     return { strain: null, closest: fuse.search(text, { limit: 5 }).map((r) => pick(r.item)) };
   }

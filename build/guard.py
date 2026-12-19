@@ -19,11 +19,26 @@ def _state_counts(data: dict, field: str = "states") -> Counter:
     return Counter(state for strain in data.get("strains", []) for state in strain.get(field) or [])
 
 
-def floor_problems(previous: dict | None, current: dict) -> list[str]:
+def load_exceptions(path: str, today: str | None = None) -> set[str]:
+    """States allowed to shrink until a date, for a deliberate cleanup (data/floor-exceptions.csv: state,until,reason)."""
+    import csv
+    from datetime import date
+
+    today = today or date.today().isoformat()
+    if not Path(path).exists():
+        return set()
+    with open(path, newline="", encoding="utf-8") as handle:
+        return {row["state"].strip().lower() for row in csv.DictReader(handle) if row.get("until", "") >= today}
+
+
+def floor_problems(previous: dict | None, current: dict, allowed: set[str] = frozenset()) -> list[str]:
     if not previous or not previous.get("strains"):
         return []
     problems = []
-    old_total, new_total = len(previous["strains"]), len(current.get("strains", []))
+    # A state allowed to shrink doesn't count toward the total either; strains it shares with others still do.
+    counted = lambda d: sum(1 for s in d.get("strains", [])
+                            if not s.get("states") or any(st.lower() not in allowed for st in s["states"]))
+    old_total, new_total = counted(previous), counted(current)
     if new_total < MIN_TOTAL_RATIO * old_total:
         problems.append(f"strain count fell from {old_total} to {new_total} (floor {MIN_TOTAL_RATIO:.0%})")
     for field, what in (("states", "strains"), ("terpStates", "strains with terpene results")):
@@ -31,7 +46,7 @@ def floor_problems(previous: dict | None, current: dict) -> list[str]:
         old_states, new_states = _state_counts(previous, field), _state_counts(current, field)
         for state, old in sorted(old_states.items()):
             new = new_states.get(state, 0)
-            if old >= MIN_STATE_STRAINS and new < MIN_STATE_RATIO * old:
+            if state.lower() not in allowed and old >= MIN_STATE_STRAINS and new < MIN_STATE_RATIO * old:
                 problems.append(f"{state}: {what} fell from {old} to {new}")
     return problems
 
@@ -39,7 +54,10 @@ def floor_problems(previous: dict | None, current: dict) -> list[str]:
 def main(argv: list[str]) -> int:
     previous_path, current_path = Path(argv[0]), Path(argv[1])
     previous = json.loads(previous_path.read_text(encoding="utf-8")) if previous_path.exists() else None
-    problems = floor_problems(previous, json.loads(current_path.read_text(encoding="utf-8")))
+    allowed = load_exceptions(argv[2]) if len(argv) > 2 else set()
+    for state in sorted(allowed):
+        print(f"Floor check: {state} may shrink this run (data/floor-exceptions.csv)")
+    problems = floor_problems(previous, json.loads(current_path.read_text(encoding="utf-8")), allowed)
     for problem in problems:
         print(f"::error::Not publishing: {problem}")
     print("Floor check passed" if not problems else "Floor check failed; the last published data stays live")
