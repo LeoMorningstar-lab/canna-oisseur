@@ -87,7 +87,7 @@ function renderGenetics(g) {
   section.append(cross);
   const meta = [g.breeder && `Bred by ${g.breeder}`, g.type].filter(Boolean).join(" · ");
   if (meta) section.append(el("p", {}, meta));
-  if (g.aroma.length) section.append(el("p", {}, `Breeder’s aroma notes: ${g.aroma.join(", ")}`));
+  if (g.aroma.length) section.append(el("p", {}, `Reported aroma: ${g.aroma.join(", ")}`));
   if (g.notes) section.append(el("p", { class: "note" }, g.notes));
   if (g.source?.url) {
     section.append(el("p", { class: "note" }, "Source: ", outLink(g.source.url, g.source.title || "breeder page"),
