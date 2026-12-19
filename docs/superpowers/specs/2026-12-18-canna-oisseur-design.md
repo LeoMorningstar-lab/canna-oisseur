@@ -137,3 +137,12 @@ This supersedes the earlier anti-goal "Medical or effect claims" for effects onl
 
 - THC level reads "THC lower than most strains on file" (bottom quarter), "THC about average for strains on file" (middle half) or "THC higher than most strains on file" (top quarter), followed by "(ranks above N% of them)". The About page says it is a lab number, not a prediction of how high someone gets (Bidwell et al., JAMA Psychiatry, 2020). This replaces Mild / Moderate / Strong / Very strong above.
 - Feel words only for myrcene (relaxing) and linalool (calming), and only when the terpene is at least 0.1% in a typical test. Limonene (mood-lifting) and α-pinene (alert) are dropped: the evidence is thin, and "mood-lifting" leaned toward a medical claim.
+
+## Added 12-19 06:40: Genetics (Bill approved: research from breeders; parents and breeder, indica/sativa lean, aroma notes)
+
+- **Why.** Budtenders get asked "what's it crossed with?" and "what's it smell like?" Seed-bank pages (ILGM's Chocolope page, for one) have this, but ILGM's terms §9.2 forbid using its content without written consent, so it joins Leafly and SeedFinder as excluded.
+- **Sources, in order.** The breeder's own page; then Weedmaps strain pages and GrowDiaries breeder pages (approved 12-18). Never ILGM, Leafly, SeedFinder, dispensary menus or AI-scraped strain databases. Facts only, in our own words, one source link and access date per strain; a conflicting cross goes in the notes.
+- **Fields.** Parents; breeder; type, one of Indica, Mostly indica, Hybrid, Mostly sativa, Sativa; up to five single-word aroma notes as the breeder describes them; notes. No grow info, no seller-reported effects, no seller THC figures (lab data stays the only THC).
+- **Coverage.** Research in order of lab-test count, top 500 first (47% of lab tests), about 25 strains per session. A strain whose genetics no allowed source publishes goes in `data/lineage-not-found.csv` (name, checked) so it isn't researched twice.
+- **Card.** A "Genetics" section after Likely feel: the cross (each parent links to its own card when on file), "Bred by X · Mostly sativa", "Breeder's aroma notes: …", the note, and "Source: <title>, checked <date>". Without a row: "Genetics not on file yet." plus a "Look up genetics" link to a DuckDuckGo search for "<name> strain genetics breeder" (new tab, no referrer).
+- **Not doing.** Grow info; effects; buying links.

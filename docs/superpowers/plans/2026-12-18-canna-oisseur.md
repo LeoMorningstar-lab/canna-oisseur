@@ -391,3 +391,20 @@ Same steps as Task 10 for queue positions 101 to 200, commit message `"Lineage f
 **Interfaces:** `FEEL_WORDS`; `strengthScale(strains) -> number[]` (sorted THC midpoints); `strengthOf(strain, scale) -> {label, higherThan} | null`; `feelWords(strain) -> {words: string[], from: string[]}`; `feelModel(strain, scale) -> {strength, words, from} | null`.
 
 - [ ] Step 1: failing tests (quartile labels and percentages on a 5-strain scale; words and sources from the top three terpenes; caryophyllene-only gives no words; null when neither). Step 2: run, fail. Step 3: implement. Step 4: run, pass. Step 5: card section, About section, precache; screenshot. Step 6: commit "Likely feel from THC and terpenes".
+
+---
+
+## Added 12-19: Genetics (spec "Added 12-19 06:40")
+
+### Task 13: Genetics data in the build
+**Files:** build/lineage.py, build/aggregate.py, build/build_data.py, .github/workflows/build-and-deploy.yml, data/lineage-not-found.csv; tests tests/py/test_lineage.py, tests/py/test_aggregate.py
+**Produces:** `Lineage.aroma: list[str]` (default []); TYPES = {Indica, Mostly indica, Hybrid, Mostly sativa, Sativa, ""}; `load_not_found(path) -> set[str]` (keys); strains.json `lineage` = {parents, breeder, type, aroma, notes, source{title,url,accessed}}; `write_report(..., not_found: set[str] = frozenset())` queue = top 500 strains with no lineage row and not in not_found; build_data `--not-found` (optional path).
+- [ ] Tests first: aroma column parsed (";"-separated, lowercased); more than 5 aroma words rejected; "Mostly sativa" accepted, "Sativa dominant" rejected; load_not_found returns keys and rejects a bad date; lineage JSON carries aroma and notes; report queue skips not-found strains. Watch them fail, implement, suite green, commit.
+
+### Task 14: Genetics section on the card
+**Files:** app/js/card.js, app/js/ui.js, app/css/app.css, app/about.html; test tests/js/card.test.mjs
+**Consumes:** strains.json `lineage` above. **Produces:** `geneticsModel(strain, byKey) -> {parents:[{name,key|null}], breeder, type, aroma, notes, source} | {lookup: url}`.
+- [ ] Tests first: parents get a key only when byKey has it; missing lineage gives the DuckDuckGo URL with the name encoded. Implement, render per spec, About section "Where genetics come from", suite green, commit, deploy, check live.
+
+### Task 15+: Research batches (25 strains each, from the build report's queue)
+- [ ] For each strain: allowed sources only; add a row to data/lineage.csv or a line to data/lineage-not-found.csv; `test_shipped_lineage_file_is_valid` green; commit per batch.
