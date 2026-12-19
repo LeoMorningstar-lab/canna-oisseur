@@ -71,3 +71,14 @@ test("large test counts get a thousands separator", () => {
   const s = profileSentences({ ...kushMints, thc: { n: 1321, lo: 15.5, hi: 24.6 } });
   assert.ok(s[1].startsWith("Across 1,321 lab tests"));
 });
+
+test("a landrace parent reads with an article", () => {
+  const s = profileSentences({ name: "X", tests: 0, states: [], thc: null, terpenes: [],
+    lineage: { parents: ["Afghan landrace", "Black Domina"], breeder: "", type: "" } });
+  assert.equal(s[1], "It descends from an Afghan landrace and Black Domina.");
+});
+
+test("tests on file but too few THC results says so plainly", () => {
+  const s = profileSentences({ name: "Bolo", tests: 8, states: ["CA"], thc: null, cbd: null, terpenes: [] });
+  assert.deepEqual(s, ["Bolo has 8 lab tests on file, but too few usable THC results to give a range."]);
+});

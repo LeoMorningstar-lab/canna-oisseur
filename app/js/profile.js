@@ -25,6 +25,8 @@ const pct = (r, digits) => `${r.lo.toFixed(digits)}–${r.hi.toFixed(digits)}%`;
 const list = (items) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
 const terpName = (id) => TERPENES[id]?.name ?? id;
 const lower = (id) => terpName(id).toLowerCase();
+// "Afghan landrace" reads as "an Afghan landrace" in a sentence.
+const parentPhrase = (p) => (/landrace$/i.test(p) ? `${/^[aeiou]/i.test(p) ? "an" : "a"} ${p}` : p);
 
 function chemotype(name, thc, cbd) {
   if (!cbd) return `${name}’s lab record reports THC but not CBD, so its chemotype isn’t assigned here.`;
@@ -45,7 +47,7 @@ function potency(strain) {
 
 function ancestry(lineage) {
   if (!lineage?.parents?.length) return [];
-  const out = [`It descends from ${list(lineage.parents)}${lineage.breeder ? `, a cross made by ${lineage.breeder}` : ""}.`];
+  const out = [`It descends from ${list(lineage.parents.map(parentPhrase))}${lineage.breeder ? `, a cross made by ${lineage.breeder}` : ""}.`];
   if (TYPE_WORDS[lineage.type]) out.push(`Growers usually class it as ${TYPE_WORDS[lineage.type]}.`);
   return out;
 }
@@ -74,7 +76,7 @@ export function profileParagraphs(strain) {
   let chemistry;
   if (!strain.tests) chemistry = [`No lab tests for ${name} are on file yet.`];
   else if (strain.thc) chemistry = [chemotype(name, strain.thc, strain.cbd), potency(strain)];
-  else chemistry = [`${name} has fewer than three THC results on file, too few to give a range.`];
+  else chemistry = [`${name} has ${strain.tests.toLocaleString("en-US")} lab ${strain.tests === 1 ? "test" : "tests"} on file, but too few usable THC results to give a range.`];
   return [chemistry, ancestry(strain.lineage), volatiles(strain.terpenes)].filter((p) => p.length);
 }
 
