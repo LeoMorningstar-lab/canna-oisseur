@@ -38,7 +38,7 @@ function chemotype(name, thc, cbd) {
 function potency(strain) {
   const { thc, cbd } = strain;
   const where = list((strain.states ?? []).map((s) => STATE_NAMES[s] ?? s));
-  const tests = `${thc.n} lab ${thc.n === 1 ? "test" : "tests"}${where ? ` from ${where}` : ""}`;
+  const tests = `${thc.n.toLocaleString("en-US")} lab ${thc.n === 1 ? "test" : "tests"}${where ? ` from ${where}` : ""}`;
   const cbdPart = !cbd ? "" : cbd.hi <= NEAR_ZERO_CBD ? ", with CBD near zero" : ` and total CBD ${pct(cbd, 1)}`;
   return `Across ${tests}, total THC typically runs ${pct(thc, 1)}${cbdPart}.`;
 }

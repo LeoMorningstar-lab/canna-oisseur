@@ -66,3 +66,8 @@ test("the profile splits into chemistry, ancestry and terpene paragraphs", () =>
   assert.ok(p[2][0].startsWith("Its terpene fraction"));
   assert.deepEqual(p.flat(), profileSentences(kushMints));
 });
+
+test("large test counts get a thousands separator", () => {
+  const s = profileSentences({ ...kushMints, thc: { n: 1321, lo: 15.5, hi: 24.6 } });
+  assert.ok(s[1].startsWith("Across 1,321 lab tests"));
+});
