@@ -14,7 +14,11 @@ NOISE = [
     "pre-roll material", "pre roll material", "pre-roll", "pre roll", "preroll",
     "untrimmed", "trimmed", "bulk", "dry", "flowers", "flower", "buds", "bud",
     "popcorn", "smalls", "shake", "trim", "cured", "tops", "sample", "lot",
+    "cultivation", "dried",
 ]
+# Brand or label words that sit in front of a strain name with only a space between them
+# (found by matching names whose remainder is already a strain, 12-19). Dropped only as the first word.
+LEADING_LABELS = {"trb", "natures", "curaleaf", "sb", "oi"}
 # Name segments (between spaced dashes) that are brands, producers or labels, never a strain.
 PREFIXES = {
     "unprocessed", "tcvg", "cookies", "motivator", "mix", "each", "summa", "bulk",
@@ -63,7 +67,10 @@ def _clean(text: str) -> str:
     text = _LONG_NUMBER_RE.sub(" ", text)
     text = _OG_RE.sub("OG", text)
     text = _HASH_RE.sub(" #", text)
-    return " ".join(text.split()).strip(" -_|/.,")
+    words = text.split()
+    if len(words) > 1 and key_of(words[0]) in LEADING_LABELS:
+        words = words[1:]
+    return " ".join(words).strip(" -_|/.,")
 
 
 def key_of(text: str) -> str:
