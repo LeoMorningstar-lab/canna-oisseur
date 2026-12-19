@@ -47,7 +47,10 @@ function potency(strain) {
 
 function ancestry(lineage) {
   if (!lineage?.parents?.length) return [];
-  const out = [`It descends from ${list(lineage.parents.map(parentPhrase))}${lineage.breeder ? `, a cross made by ${lineage.breeder}` : ""}.`];
+  const parents = lineage.parents.map(parentPhrase);
+  const out = [parents.length === 1
+    ? `It was selected from ${parents[0]}${lineage.breeder ? ` by ${lineage.breeder}` : ""}.`
+    : `It descends from ${list(parents)}${lineage.breeder ? `, a cross made by ${lineage.breeder}` : ""}.`];
   if (TYPE_WORDS[lineage.type]) out.push(`Growers usually class it as ${TYPE_WORDS[lineage.type]}.`);
   return out;
 }

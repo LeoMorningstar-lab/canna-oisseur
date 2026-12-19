@@ -82,3 +82,12 @@ test("tests on file but too few THC results says so plainly", () => {
   const s = profileSentences({ name: "Bolo", tests: 8, states: ["CA"], thc: null, cbd: null, terpenes: [] });
   assert.deepEqual(s, ["Bolo has 8 lab tests on file, but too few usable THC results to give a range."]);
 });
+
+test("a single parent reads as a selection, not a cross", () => {
+  const sel = (parents, breeder) => profileSentences({ name: "X", tests: 0, states: [], thc: null, terpenes: [],
+    lineage: { parents, breeder, type: "Indica" } });
+  assert.deepEqual(sel(["OG Kush"], "DNA Genetics"), [
+    "No lab tests for X are on file yet.", "It was selected from OG Kush by DNA Genetics.", "Growers usually class it as an indica.",
+  ]);
+  assert.equal(sel(["South African landrace"], "")[1], "It was selected from a South African landrace.");
+});
