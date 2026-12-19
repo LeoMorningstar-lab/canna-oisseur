@@ -58,7 +58,7 @@ function renderFeel(feel) {
   if (feel.strength) {
     section.append(el("p", { class: "feel-strength" },
       el("strong", {}, feel.strength.label),
-      ` typical THC higher than ${feel.strength.higherThan}% of strains on file`));
+      ` (ranks above ${feel.strength.higherThan}% of them)`));
   }
   if (feel.words.length) {
     const words = feel.words.join(", ");

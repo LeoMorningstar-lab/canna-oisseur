@@ -132,3 +132,8 @@ Every card with THC or a qualifying terpene shows "Likely feel":
 - Note: "Based on its THC level and terpenes (mostly animal research). Effects vary by person, dose and tolerance." No medical claims.
 - About page explains the method and cites Russo (2011) and Santiago et al. (2019, which found no THC-terpene interaction at CB1/CB2).
 This supersedes the earlier anti-goal "Medical or effect claims" for effects only; medical claims stay out.
+
+## Changed 21:03: Likely feel wording after the final review (Bill approved)
+
+- THC level reads "THC lower than most strains on file" (bottom quarter), "THC about average for strains on file" (middle half) or "THC higher than most strains on file" (top quarter), followed by "(ranks above N% of them)". The About page says it is a lab number, not a prediction of how high someone gets (Bidwell et al., JAMA Psychiatry, 2020). This replaces Mild / Moderate / Strong / Very strong above.
+- Feel words only for myrcene (relaxing) and linalool (calming), and only when the terpene is at least 0.1% in a typical test. Limonene (mood-lifting) and α-pinene (alert) are dropped: the evidence is thin, and "mood-lifting" leaned toward a medical claim.

@@ -2,15 +2,20 @@
 // for the few terpenes a published review links to a feeling (mostly animal research):
 //   Russo, Ethan B. "Taming THC: Potential Cannabis Synergy and Phytocannabinoid-Terpenoid
 //   Entourage Effects." British Journal of Pharmacology, vol. 163, no. 7, 2011, pp. 1344-64.
-// Other terpenes (β-caryophyllene included) get no word. No medical claims.
+// Limonene and α-pinene were dropped after review: Russo only speculates about α-pinene and
+// alertness, and limonene's "mood-lifting" leaned toward a medical claim. Other terpenes
+// (β-caryophyllene included) get no word. No medical claims.
+// Strength is relative to strains on file, not a prediction of how high someone gets.
 
 export const FEEL_WORDS = {
   beta_myrcene: { word: "relaxing", name: "myrcene" },
   linalool: { word: "calming", name: "linalool" },
-  d_limonene: { word: "mood-lifting", name: "limonene" },
-  alpha_pinene: { word: "alert", name: "α-pinene" },
 };
-const LABELS = [[25, "Mild"], [50, "Moderate"], [75, "Strong"], [Infinity, "Very strong"]];
+const LABELS = [
+  [25, "THC lower than most strains on file"],
+  [75, "THC about average for strains on file"],
+  [Infinity, "THC higher than most strains on file"],
+];
 const TOP_TERPENES = 3;
 // Below this share of the flower's weight a terpene is a trace, far under the doses studied: no word.
 const FEEL_MIN_PERCENT = 0.1;
