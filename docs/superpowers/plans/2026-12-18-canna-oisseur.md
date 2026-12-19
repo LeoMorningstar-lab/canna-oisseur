@@ -408,3 +408,8 @@ Same steps as Task 10 for queue positions 101 to 200, commit message `"Lineage f
 
 ### Task 15+: Research batches (25 strains each, from the build report's queue)
 - [ ] For each strain: allowed sources only; add a row to data/lineage.csv or a line to data/lineage-not-found.csv; `test_shipped_lineage_file_is_valid` green; commit per batch.
+
+### Task 16: Profile paragraph (spec "Added 12-19 07:00")
+**Files:** app/js/profile.js (new), app/js/ui.js, app/sw.js, app/about.html, data/lineage.csv; test tests/js/profile.test.mjs
+**Produces:** `profileSentences(strain) -> string[]`.
+- [ ] Tests first: Type I with lineage and terpenes (exact sentences); Type III; Type II; THC without CBD gives no chemotype; no lab tests gives the lineage only; CB2 sentence only when β-caryophyllene is in the top three. Implement, render "Profile" under the name, precache profile.js, About "How profiles are written" with MLA sources, drop "Reported aroma" and clear the aroma column, rewrite the 31 notes. Suite green, commit, deploy, check live.

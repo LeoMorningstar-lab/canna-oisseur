@@ -13,6 +13,7 @@ const PRECACHE = [
   "js/card.js",
   "js/early-prefs.js",
   "js/feel.js",
+  "js/profile.js",
   "js/normalize.js",
   "js/prefs.js",
   "js/search.js",

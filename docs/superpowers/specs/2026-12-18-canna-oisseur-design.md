@@ -147,3 +147,10 @@ This supersedes the earlier anti-goal "Medical or effect claims" for effects onl
 - **Card.** A "Genetics" section after Likely feel: the cross (each parent links to its own card when on file), "Bred by X · Mostly sativa", "Breeder's aroma notes: …", the note, and "Source: <title>, checked <date>". Without a row: "Genetics not on file yet." plus a "Look up genetics" link to a DuckDuckGo search for "<name> strain genetics breeder" (new tab, no referrer).
 - **Not doing.** Grow info; effects; buying links.
 - **Changed 12-19 (Bill: "Breeders, then Weedmaps", knowing Weedmaps' Acceptable Use Policy bars copying its pages):** Weedmaps strain pages are an allowed source when no breeder page is used. Their flavors are user-reported, so the card label is "Reported aroma", not "Breeder's aroma notes".
+
+## Added 12-19 07:00: Profile paragraph (Bill: "Yes, let's make this happen. Be the best")
+
+- **Why.** Bill wants every card explained in our own words, in the voice of a cannabis and endocannabinoid scientist, with nothing copied from other sites.
+- **What.** A "Profile" section under the strain name, generated in the app from our own data: chemotype (Type I THC-dominant, Type II mixed, Type III CBD-dominant, from the typical THC and CBD; Type I when CBD is under 0.5% or THC outweighs it 5:1, Type III when CBD outweighs THC 5:1), the THC and CBD ranges with test count and state names, the researched cross and breeder, the leading terpenes with their chemical class and aroma, and, when β-caryophyllene is among the top three, that it was reported to bind CB2 (Gertsch et al. 2008) though later cell studies found the effect weak or absent (Santiago et al. 2019; Finlay et al. 2020). No chemotype when CBD isn't reported. No effects or medical claims.
+- **Removed.** Weedmaps' user flavor tags (the "Reported aroma" line); the 31 cross notes rewritten in our own words.
+- **Strain Weaver** (strainweaver.com): leads only. Its terpene and effect figures are model estimates and it lists medical use cases; a cross found there is stored only after confirming it on a breeder or Weedmaps page.

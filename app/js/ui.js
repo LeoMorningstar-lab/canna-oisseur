@@ -1,6 +1,10 @@
 import { budSvg } from "./bud.js";
 import { cardModel, geneticsModel } from "./card.js";
 import { feelModel, strengthScale } from "./feel.js";
+import { profileParagraphs } from "./profile.js";
+
+// Keep "β-caryophyllene" and ISO dates from breaking at their hyphens.
+const noBreak = (text) => text.replace(/([αβγδ])-/g, "$1\u2011").replace(/(\d)-(\d)/g, "$1\u2011$2");
 
 // Small DOM helper: el("p", {class: "x"}, "text", childNode). Text is always set as text, never HTML.
 function el(tag, attrs = {}, ...children) {
@@ -87,11 +91,10 @@ function renderGenetics(g) {
   section.append(cross);
   const meta = [g.breeder && `Bred by ${g.breeder}`, g.type].filter(Boolean).join(" · ");
   if (meta) section.append(el("p", {}, meta));
-  if (g.aroma.length) section.append(el("p", {}, `Reported aroma: ${g.aroma.join(", ")}`));
   if (g.notes) section.append(el("p", { class: "note" }, g.notes));
   if (g.source?.url) {
     section.append(el("p", { class: "note" }, "Source: ", outLink(g.source.url, g.source.title || "breeder page"),
-      g.source.accessed ? `, checked ${g.source.accessed}` : ""));
+      g.source.accessed ? `, checked ${noBreak(g.source.accessed)}` : ""));
   }
   return section;
 }
@@ -104,6 +107,10 @@ function renderCard(strain, scale, byKey = new Map()) {
     el("figure", { class: "hero" }, art, el("figcaption", {}, "Illustration, colored by its terpenes")),
     el("h1", { tabindex: "-1" }, card.title),
   ];
+  const profile = profileParagraphs(strain);
+  if (profile.length) {
+    parts.push(el("section", { class: "facet profile" }, el("h2", {}, "Profile"), ...profile.map((p) => el("p", {}, noBreak(p.join(" "))))));
+  }
   const feel = feelModel(strain, scale);
   if (feel) parts.push(renderFeel(feel));
   parts.push(renderGenetics(geneticsModel(strain, byKey)));
