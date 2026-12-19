@@ -54,3 +54,9 @@ test("suggestions are unique and limited", () => {
   assert.equal(new Set(got.map((s) => s.key)).size, got.length);
   assert.ok(search.suggest("e", 3).length <= 3);
 });
+
+test("Enter on a partial name opens the most-tested strain it starts", () => {
+  const s = createSearch([{ key: "weddingcake", name: "Wedding Cake", aliases: [] }, { key: "weddingcrasher", name: "Wedding Crasher", aliases: [] }]);
+  assert.equal(s.lookup("wedding c").strain.key, "weddingcake");
+  assert.equal(s.lookup("we").strain, null);
+});

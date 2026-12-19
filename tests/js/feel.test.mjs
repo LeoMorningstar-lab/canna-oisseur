@@ -43,3 +43,7 @@ test("trace terpenes (under 0.1%) get no feel word", () => {
 test("limonene and α-pinene get no feel word (evidence too thin)", () => {
   assert.deepEqual(feelWords({ terpenes: [terp("d_limonene", 0.8), terp("alpha_pinene", 0.5)] }), { words: [], from: [] });
 });
+
+test("CBD-dominant strains get no THC strength line", () => {
+  assert.equal(strengthOf({ thc: { lo: 0.4, hi: 0.9 }, cbd: { lo: 12, hi: 16 } }, scale), null);
+});

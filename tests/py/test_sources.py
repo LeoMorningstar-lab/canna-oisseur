@@ -97,3 +97,10 @@ def test_plausible_thc_drops_near_zero_unless_cbd_dominant():
     assert plausible_thc(0.4, 10.0) == 0.4
     assert plausible_thc(21.5, None) == 21.5
     assert plausible_thc(None, 5.0) is None
+
+
+def test_terpene_entries_match_any_case_and_w_w_units():
+    from build.sources import _terpenes_from_results
+    cell = [{"analysis": "Terpenes", "key": "beta_myrcene", "value": "0.52", "units": "% w/w"},
+            {"analysis": "terpenes", "key": "d_limonene", "value": "0.3", "units": "%w/w"}]
+    assert _terpenes_from_results(cell) == {"beta_myrcene": 0.52, "d_limonene": 0.3}

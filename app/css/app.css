@@ -173,7 +173,8 @@ a:hover { text-decoration-thickness: 2px; }
 }
 
 .suggestions li:first-child button { border-top: 0; }
-.suggestions button:hover, .suggestions button:focus-visible { background: var(--resin-pale); outline: none; }
+.suggestions button:hover, .suggestions button:focus-visible { background: var(--resin-pale); }
+.suggestions button:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
 
 /* Intro */
 .intro { color: var(--ink-soft); margin-top: 1.5rem; }

@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: build-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false  # never cut a Pages deploy off midway
 
 jobs:
   build:
@@ -22,6 +22,8 @@ jobs:
       contents: write  # to publish the data branch
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false  # no token on disk while dependencies install; the data push passes it explicitly
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
@@ -58,6 +60,7 @@ jobs:
         with:
           path: app
       - name: Publish data branch (strains.json and report)
+        if: github.ref == 'refs/heads/main'  # one writer, so branch builds can't overwrite it
         run: |
           mkdir -p /tmp/databranch && cp app/data/strains.json build-report.md /tmp/databranch/
           cd /tmp/databranch

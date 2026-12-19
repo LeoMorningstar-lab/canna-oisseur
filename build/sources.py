@@ -30,7 +30,7 @@ SYNONYMS = {
     "humulene": "alpha_humulene", "trans_nerolidol": "nerolidol", "cineole": "eucalyptol",
     "1_8_cineole": "eucalyptol", "terpineol": "alpha_terpineol",
 }
-UNIT_FACTORS = {"percent": 1.0, "%": 1.0, "mg/g": 0.1, "ppm": 0.0001}
+UNIT_FACTORS = {"percent": 1.0, "%": 1.0, "% w/w": 1.0, "%w/w": 1.0, "w/w %": 1.0, "mg/g": 0.1, "ppm": 0.0001}
 TERPENE_MAX, THC_MAX, CBD_MAX = 10.0, 40.0, 30.0
 THCA_FACTOR = 0.877  # decarboxylation: THCA weight to THC weight (same factor for CBDA to CBD)
 EMPTY_NAMES = {"n/a", "na", "none", "unknown", "null"}
@@ -156,7 +156,7 @@ def parse_results(cell) -> list:
 def _terpenes_from_results(cell) -> dict[str, float]:
     out: dict[str, float] = {}
     for entry in parse_results(cell):
-        if not isinstance(entry, dict) or entry.get("analysis") != "terpenes":
+        if not isinstance(entry, dict) or str(entry.get("analysis", "")).strip().lower() != "terpenes":
             continue
         terp = canonical_terpene(entry.get("key", ""))
         factor = UNIT_FACTORS.get(str(entry.get("units", "")).strip().lower())

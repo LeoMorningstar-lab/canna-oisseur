@@ -152,3 +152,18 @@ def test_report_queue_skips_strains_checked_and_not_found(tmp_path):
     write_report({}, data, str(out), not_found={"chocolope"})
     queue = out.read_text(encoding="utf-8").split("## Research queue")[1].split("## ")[0]
     assert "Runtz" in queue and "Chocolope" not in queue
+
+
+def test_report_formats_dates_and_escapes_pipes(tmp_path):
+    from build.aggregate import write_report
+    data = aggregate([row("Foo | Bar")] * 3, {}, {})
+    out = tmp_path / "r.md"
+    write_report({}, data, str(out))
+    text = out.read_text(encoding="utf-8")
+    assert "{'from'" not in text
+    assert "Foo \\| Bar" in text
+
+
+def test_tidy_case_keeps_known_abbreviations():
+    from build.aggregate import tidy_case
+    assert tidy_case("OGKB") == "OGKB" and tidy_case("mkul") == "MKUL"

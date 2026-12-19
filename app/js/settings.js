@@ -1,4 +1,4 @@
-import { ACCENTS, DEFAULT_PREFS, accentHex, applyPrefs, contrastRatio, loadPrefs, savePrefs } from "./prefs.js";
+import { ACCENTS, DEFAULT_PREFS, accentHex, applyPrefs, barContrast, loadPrefs, savePrefs } from "./prefs.js";
 import { safeStorage } from "./storage.js";
 
 const OPTIONS = {
@@ -39,6 +39,17 @@ for (const group of document.querySelectorAll(".choices")) {
   for (const [value, label] of OPTIONS[name]) group.append(choice(name, value, label));
 }
 
+function trackHex() {
+  const track = document.createElement("span");
+  track.className = "bar-track";
+  document.body.append(track);
+  const hex = toHex(getComputedStyle(track).backgroundColor);
+  track.remove();
+  return hex;
+}
+
+const toHex = (css) => "#" + (css.match(/\d+/g) ?? ["214", "210", "218"]).slice(0, 3).map((n) => Number(n).toString(16).padStart(2, "0")).join("");
+
 function backgroundHex() {
   const rgb = getComputedStyle(document.body).backgroundColor.match(/\d+/g) ?? ["238", "240", "243"];
   return "#" + rgb.slice(0, 3).map((n) => Number(n).toString(16).padStart(2, "0")).join("");
@@ -50,9 +61,9 @@ function show() {
   }
   custom.value = accentHex(prefs.accent);
   applyPrefs(root, prefs);
-  const ratio = contrastRatio(accentHex(prefs.accent), backgroundHex());
+  const ratio = barContrast(accentHex(prefs.accent), backgroundHex(), trackHex());
   warning.textContent = ratio < MIN_BAR_CONTRAST
-    ? `This color is hard to see on the background (contrast ${ratio.toFixed(1)} to 1). Pick a darker or brighter shade.`
+    ? `This color is hard to see on the range bars (contrast ${ratio.toFixed(1)} to 1). Pick a darker or brighter shade.`
     : "";
 }
 

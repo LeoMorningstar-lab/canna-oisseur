@@ -60,3 +60,8 @@ export function loadPrefs(store) {
 export function savePrefs(store, prefs) {
   store.set(PREFS_KEY, JSON.stringify(resolvePrefs(prefs)));
 }
+
+// The range bar's fill sits on the track, which sits on the page; it must stand out from both.
+export function barContrast(accent, background, track) {
+  return Math.min(contrastRatio(accent, background), contrastRatio(accent, track));
+}

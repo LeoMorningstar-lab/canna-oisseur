@@ -22,15 +22,23 @@ function el(tag, attrs = {}, ...children) {
 }
 
 export function showMessage(root, text) {
-  root.replaceChildren(el("p", { class: "message" }, text));
+  const message = el("p", { class: "message", tabindex: "-1" }, text);
+  root.replaceChildren(message);
+  message.focus();
 }
 
 export function mountAgeGate(root, onYes) {
+  // On a slow first visit the strain list takes a moment; say so, and don't start a second download.
+  function confirm() {
+    for (const button of gate.querySelectorAll("button")) button.disabled = true;
+    gate.append(el("p", { class: "message", role: "status" }, "Loading the strain list…"));
+    onYes();
+  }
   const gate = el("section", { class: "gate", "aria-labelledby": "gate-title" },
     el("h1", { id: "gate-title" }, "Canna-oisseur"),
     el("p", {}, "Canna-oisseur is for dispensary staff 21 and older. Are you 21 or older?"),
     el("div", { class: "gate-actions" },
-      el("button", { class: "btn btn-yes", type: "button", onclick: onYes }, "Yes, I'm 21+"),
+      el("button", { class: "btn btn-yes", type: "button", onclick: confirm }, "Yes, I'm 21+"),
       el("button", {
         class: "btn btn-no", type: "button",
         onclick: () => showMessage(root, "Sorry, this app is for adults 21 and older."),
@@ -182,11 +190,14 @@ export function mountApp(root, data, search) {
   const input = el("input", {
     id: "q", type: "search", placeholder: "Strain name", autocomplete: "off",
     autocapitalize: "words", spellcheck: "false", enterkeyhint: "search", "aria-controls": "suggestions",
+    role: "combobox", "aria-autocomplete": "list", "aria-expanded": "false",
   });
+  const status = el("p", { id: "suggest-status", class: "sr-only", "aria-live": "polite" });
   const list = el("ul", { class: "suggestions", id: "suggestions", "aria-label": "Suggestions" });
   const form = el("form", { class: "search", role: "search" },
-    el("label", { for: "q", class: "sr-only" }, "Strain name"), input, list);
-  const result = el("div", { id: "result", "aria-live": "polite" });
+    el("label", { for: "q", class: "sr-only" }, "Strain name"), input, list, status);
+  // No live region here: the card's title takes focus, which announces it without reading the whole card.
+  const result = el("div", { id: "result" });
   root.replaceChildren(
     el("header", { class: "bar" },
       el("div", { class: "bar-top" },
@@ -195,8 +206,16 @@ export function mountApp(root, data, search) {
       form),
     result);
 
-  const clearSuggestions = () => list.replaceChildren();
-  const open = (key) => { location.hash = key; };
+  const clearSuggestions = () => {
+    list.replaceChildren();
+    input.setAttribute("aria-expanded", "false");
+    status.textContent = "";
+  };
+  // Tapping the card that's already open has no hash change to react to, so re-show it directly.
+  const open = (key) => {
+    if (location.hash === `#${key}`) showFromHash();
+    else location.hash = key;
+  };
 
   function showFromHash() {
     const match = /^#([a-z0-9]+)$/.exec(location.hash);
@@ -221,6 +240,8 @@ export function mountApp(root, data, search) {
     const items = search.suggest(input.value, 8);
     list.replaceChildren(...items.map((s) =>
       el("li", {}, el("button", { type: "button", onclick: () => open(s.key) }, s.name))));
+    input.setAttribute("aria-expanded", String(items.length > 0));
+    status.textContent = !input.value.trim() ? "" : items.length === 1 ? "1 suggestion" : `${items.length} suggestions`;
   });
   input.addEventListener("keydown", (event) => {
     if (event.key === "ArrowDown") {

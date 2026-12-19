@@ -49,3 +49,10 @@ test("prefs round-trip through storage", () => {
   savePrefs(store, { theme: "dark", text: "large", accent: "#336699", motion: "auto" });
   assert.deepEqual(loadPrefs(store), { theme: "dark", text: "large", accent: "#336699", motion: "auto" });
 });
+
+test("bar contrast is the weaker of accent-on-page and accent-on-track", async () => {
+  const { barContrast } = await import("../../app/js/prefs.js");
+  const onPage = contrastRatio("#b8730a", "#eef0f3");
+  const onTrack = contrastRatio("#b8730a", "#d6d2da");
+  assert.equal(barContrast("#b8730a", "#eef0f3", "#d6d2da"), Math.min(onPage, onTrack));
+});

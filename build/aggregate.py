@@ -20,7 +20,7 @@ from build.sources import StateStats, TestRow
 MIN_TESTS = 3
 EARLIEST_LAB_DATE = "2014-01-01"  # before any of these states' legal markets
 MAX_ALIASES = 12
-KEEP_UPPER = {"OG", "GG", "GSC", "GMO", "SFV", "NYC", "BX", "AK", "LA", "SF", "UK", "GDP", "CBD", "THC", "XXX", "BC", "PB", "OZ"}
+KEEP_UPPER = {"OG", "GG", "GSC", "GMO", "SFV", "NYC", "BX", "AK", "LA", "SF", "UK", "GDP", "CBD", "THC", "XXX", "BC", "PB", "OZ", "OGKB", "MKUL"}
 
 
 def tidy_case(name: str) -> str:
@@ -137,8 +137,11 @@ def aggregate(rows: Iterable[TestRow], lineage: dict[str, Lineage], aliases: dic
 
 def write_report(stats_by_state: dict[str, StateStats], data: dict, path: str,
                  single_names: Counter | None = None, not_found: set[str] = frozenset()) -> None:
+    md = lambda text: str(text).replace("|", "\\|")
+    dates = data["labDates"]
+    span = f"{dates['from']} to {dates['to']}" if dates else "none"
     lines = ["# Canna-oisseur build report", "", f"Generated {data['generated']}; "
-             f"{len(data['strains'])} strains; lab dates {data['labDates']}.", "",
+             f"{len(data['strains'])} strains; lab dates {span}.", "",
              "## Per state", "",
              "| state | rows read | flower rows | named rows | rows with terpenes | median myrcene | median limonene |",
              "|---|---|---|---|---|---|---|"]
@@ -161,9 +164,9 @@ def write_report(stats_by_state: dict[str, StateStats], data: dict, path: str,
               "| rank | name | tests | states |", "|---|---|---|---|"]
     queue = [s for s in data["strains"] if not s["lineage"] and s["key"] not in not_found][:500]
     for i, s in enumerate(queue, 1):
-        lines.append(f"| {i} | {s['name']} | {s['tests']} | {', '.join(s['states'])} |")
+        lines.append(f"| {i} | {md(s['name'])} | {s['tests']} | {', '.join(s['states'])} |")
     lines += ["", "## Alias candidates (names seen only once or twice)", ""]
     for name, count in (single_names or Counter()).most_common(50):
-        lines.append(f"- {name} ({count})")
+        lines.append(f"- {md(name)} ({count})")
     with open(path, "w", encoding="utf-8") as handle:
         handle.write("\n".join(lines) + "\n")

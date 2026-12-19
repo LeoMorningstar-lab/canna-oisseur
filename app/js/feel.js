@@ -41,6 +41,8 @@ function countBelow(scale, value) {
 export function strengthOf(strain, scale) {
   const mid = midpoint(strain);
   if (mid === null || !scale.length) return null;
+  // A THC rank means little for CBD-dominant flower, so it gets none.
+  if (strain.cbd && (strain.cbd.lo + strain.cbd.hi) / 2 > mid) return null;
   const higherThan = Math.round((100 * countBelow(scale, mid)) / scale.length);
   const label = LABELS.find(([limit]) => higherThan < limit)[1];
   return { label, higherThan };

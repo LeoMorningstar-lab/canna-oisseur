@@ -32,7 +32,11 @@ _LOT_RE = re.compile(r"\blot\s*#?\s*(?=[A-Za-z0-9-]*\d)[A-Za-z0-9-]+", re.IGNORE
 # UTF-8 text that was decoded as Windows-1252 somewhere upstream ("PiÃ±ata").
 _MOJIBAKE = ("\u00c3", "\u00e2\u20ac", "\u00c2")
 _NOISE_RES = [re.compile(r"(?<!\w)" + re.escape(w) + r"(?!\w)", re.IGNORECASE) for w in NOISE]
-_WEIGHT_RE = re.compile(r"\b\d+(\.\d+)?\s?(g|mg|oz|grams?)\b", re.IGNORECASE)
+_WEIGHT_RE = re.compile(r"\b\d+(\.\d+)?\s?(g|mg|oz|grams?)\b|\b\d+/\d+\s?(oz|g)\b", re.IGNORECASE)
+_PARENS_RE = re.compile(r"\([^)]*\)")
+# Real strain names that contain a noise word; masked so the noise pass leaves them whole.
+PROTECTED = ["big bud", "moon flower", "dry ice"]
+_PROTECTED_RES = [re.compile(r"(?<!\w)" + re.escape(p) + r"(?!\w)", re.IGNORECASE) for p in PROTECTED]
 _LONG_NUMBER_RE = re.compile(r"\b\d{6,}\b")
 _OG_RE = re.compile(r"\bo\.g\.?(?=\s|$)", re.IGNORECASE)
 _HASH_RE = re.compile(r"(?<=[A-Za-z])#")
@@ -59,7 +63,13 @@ def _repair(text: str) -> str:
 
 
 def _clean(text: str) -> str:
-    text = text.split("(", 1)[0]
+    text = _PARENS_RE.sub(" ", text).split("(", 1)[0]
+    kept: list[str] = []
+    for pattern in _PROTECTED_RES:
+        def mask(match: re.Match) -> str:
+            kept.append(match.group(0))
+            return f"\x00{len(kept) - 1}\x00"
+        text = pattern.sub(mask, text)
     text = _LOT_RE.sub(" ", text)
     for pattern in _NOISE_RES:
         text = pattern.sub(" ", text)
@@ -67,6 +77,7 @@ def _clean(text: str) -> str:
     text = _LONG_NUMBER_RE.sub(" ", text)
     text = _OG_RE.sub("OG", text)
     text = _HASH_RE.sub(" #", text)
+    text = re.sub("\x00(\\d+)\x00", lambda m: kept[int(m.group(1))], text)
     words = text.split()
     if len(words) > 1 and key_of(words[0]) in LEADING_LABELS:
         words = words[1:]
@@ -85,4 +96,4 @@ NOT_STRAINS = {"gh", "in", "og", "cbd", "thc", "na", "tbd", "test", "sample", "m
 
 def is_strain_name(name: str) -> bool:
     key = key_of(name)
-    return len(key) >= 2 and key not in NOT_STRAINS
+    return len(key) >= 2 and key not in NOT_STRAINS and not key.isdigit()

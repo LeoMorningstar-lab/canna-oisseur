@@ -8,8 +8,10 @@ const pick = (s) => ({ key: s.key, name: s.name });
 export function createSearch(strains) {
   const byKey = new Map();
   const byAlias = new Map();
+  const aliasKeys = new Map(); // computed once, not on every keystroke
   for (const s of strains) {
     byKey.set(s.key, s);
+    aliasKeys.set(s.key, (s.aliases ?? []).map(keyOf));
     for (const alias of s.aliases ?? []) {
       const k = keyOf(alias);
       if (k && !byAlias.has(k)) byAlias.set(k, s);
@@ -23,6 +25,8 @@ export function createSearch(strains) {
 
   const clean = (query) => String(query ?? "").trim().slice(0, MAX_QUERY);
   const exactFor = (k) => byKey.get(k) ?? byAlias.get(k) ?? null;
+  const startsWith = (s, k) => s.key.startsWith(k) || aliasKeys.get(s.key).some((a) => a.startsWith(k));
+  const MIN_PREFIX = 3; // shorter partial names are too ambiguous to open on Enter
 
   function lookup(query) {
     const text = clean(query);
@@ -30,6 +34,9 @@ export function createSearch(strains) {
     if (!k) return { strain: null, closest: [] };
     const exact = exactFor(k);
     if (exact) return { strain: exact, closest: [] };
+    // Enter on a partial name opens the most-tested strain it starts (strains are sorted that way).
+    const prefix = k.length >= MIN_PREFIX ? strains.find((s) => startsWith(s, k)) : null;
+    if (prefix) return { strain: prefix, closest: [] };
     return { strain: null, closest: fuse.search(text, { limit: 5 }).map((r) => pick(r.item)) };
   }
 
@@ -48,7 +55,7 @@ export function createSearch(strains) {
     add(exactFor(k));
     for (const s of strains) {
       if (out.length >= limit) break;
-      if (s.key.startsWith(k) || (s.aliases ?? []).some((a) => keyOf(a).startsWith(k))) add(s);
+      if (startsWith(s, k)) add(s);
     }
     for (const r of fuse.search(text, { limit })) add(r.item);
     return out;

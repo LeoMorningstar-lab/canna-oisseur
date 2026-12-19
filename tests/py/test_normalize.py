@@ -25,3 +25,9 @@ def test_key_of(raw, display, key):
 def test_is_strain_name(name, ok):
     from build.normalize import is_strain_name
     assert is_strain_name(name) is ok
+
+
+def test_digits_only_name_is_not_a_strain():
+    from build.normalize import is_strain_name
+    assert is_strain_name("100") is False
+    assert is_strain_name("707 Headband") is True
